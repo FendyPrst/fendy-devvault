@@ -1,0 +1,362 @@
+{
+  "id": "networking",
+  "title": "Networking",
+  "topics": [
+    {
+      "id": "net-addresses",
+      "title": "IP Addresses, Subnets, Gateways, and DNS",
+      "summary": "The core concepts behind local networks, routing, and name resolution.",
+      "level": "beginner",
+      "tags": ["networking", "beginner", "concepts", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "An **IP address** identifies an interface on a network. IPv4 addresses are 32-bit values written as four octets, such as `192.168.1.20`. A **subnet mask** (or CIDR prefix) divides the address into a network portion and a host portion. The **default gateway** is the router used to reach other networks. **DNS** translates names such as `example.com` into addresses."
+        },
+        {
+          "type": "table",
+          "headers": ["CIDR", "Subnet mask", "Usable hosts (typical)"],
+          "rows": [
+            ["`/24`", "`255.255.255.0`", "254"],
+            ["`/25`", "`255.255.255.128`", "126"],
+            ["`/30`", "`255.255.255.252`", "2"],
+            ["`/32`", "`255.255.255.255`", "1 address (no broadcast network)"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "A `/24` network reserves the first address for the network ID and the last for broadcast, leaving 254 usable host addresses. Private IPv4 ranges are commonly used inside homes and organizations: `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. They are not routable on the public internet."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect local addressing",
+          "code": "ip -brief address\nip route\ncat /etc/resolv.conf",
+          "caption": "The first command lists interfaces and addresses, the second shows routes including the default gateway, and the third shows configured DNS resolvers on many systems."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "DNS is not the same as your hosts file",
+          "value": "Before querying DNS, the system may consult `/etc/hosts` or a local resolver such as systemd-resolved. A name that works in one application but not another can be caused by different resolver configuration or caching."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Loopback and link-local addresses",
+          "value": "`127.0.0.1` always refers to the local machine (IPv6: `::1`). Link-local addresses (`169.254.0.0/16`, `fe80::/10`) are valid only on the local link. An IPv4 address beginning with `169.254` often indicates DHCP failed."
+        }
+      ]
+    },
+    {
+      "id": "net-diagnostics",
+      "title": "Ping, Traceroute, and Path Diagnostics",
+      "summary": "Test reachability and trace the path packets take across a network.",
+      "level": "beginner",
+      "tags": ["networking", "diagnostics", "commands", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Start with the nearest layer. Can you reach the gateway? Can you resolve a name? Can you reach the destination by IP? These questions separate local configuration problems from DNS and remote failures."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Test reachability",
+          "code": "ping -c 4 192.168.1.1\nping -c 4 1.1.1.1\nping -c 4 example.com",
+          "caption": "`-c 4` sends four packets and exits; without `-c`, ping runs until interrupted. A blocked ICMP reply does not always mean the service is down."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Trace a route",
+          "code": "traceroute example.com\ntracepath example.com\nmtr -rw -c 10 example.com",
+          "caption": "`traceroute` and `tracepath` may need installation. `mtr` combines ping and traceroute and is especially useful for intermittent loss. The exact package name varies by distribution."
+        },
+        {
+          "type": "table",
+          "headers": ["Observation", "Possible meaning"],
+          "rows": [
+            ["Gateway replies, internet IP fails", "Router or upstream connectivity issue"],
+            ["IP works, name fails", "DNS problem"],
+            ["Ping fails, TCP service works", "ICMP may be filtered; test the actual port"],
+            ["Packet loss only at one hop", "Often a router rate limit; check the final destination"],
+            ["High latency everywhere", "Local Wi-Fi, ISP, or path congestion"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not flood networks",
+          "value": "Large ping floods, aggressive scans, and spoofed traffic can disrupt networks and may violate policy or law. Use small, deliberate tests against systems you are authorized to test. A few packets are enough for normal troubleshooting."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Tool availability differs",
+          "value": "`ping` is in `iputils` (or `inetutils` on some systems). `traceroute` may be replaced by `tracepath` from `iputils`. Windows uses `tracert`; macOS uses `traceroute`."
+        }
+      ]
+    },
+    {
+      "id": "net-ip-ss",
+      "title": "Interfaces, Routes, and Listening Ports",
+      "summary": "Use ip and ss to inspect addresses, routing, sockets, and which service owns a port.",
+      "level": "intermediate",
+      "tags": ["networking", "linux", "commands", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "The modern `ip` command replaces older tools such as `ifconfig` and `route` on most Linux systems. `ss` inspects sockets and is generally faster than the older `netstat`. Inspection is safe; changing routes or addresses can cut your connection."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect interfaces and routes",
+          "code": "ip -brief address\nip address show dev wlan0\nip route show\nip route get 1.1.1.1",
+          "caption": "`ip route get` shows which interface and gateway the kernel would use for a destination. Interface names vary: `eth0`, `wlan0`, `enp3s0`, or others."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect listening sockets",
+          "code": "ss -lntp\nss -lunp\nss -tn state established",
+          "caption": "`-l` listening, `-n` numeric, `-t` TCP, `-u` UDP, `-p` process. Seeing process names may require sudo or the same user."
+        },
+        {
+          "type": "table",
+          "headers": ["Command", "Shows"],
+          "rows": [
+            ["`ip -brief address`", "Compact list of interfaces and addresses"],
+            ["`ip route`", "Routing table"],
+            ["`ss -lntp`", "Listening TCP ports and processes"],
+            ["`ss -lunp`", "Listening UDP ports and processes"],
+            ["`ss -s`", "Socket summary counts"],
+            ["`sudo lsof -i :8080`", "Process using a specific port (when lsof is installed)"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Address changes can disconnect you",
+          "value": "Changing an interface address, default route, or firewall rule over SSH can terminate your session. Use a console or out-of-band access, schedule changes, and have a rollback command ready. Do not bring down the interface you are connected through."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Ports and privileges",
+          "value": "Ports below 1024 traditionally require root, though Linux capabilities can allow otherwise. Binding to `127.0.0.1` is local-only; binding to `0.0.0.0` or `::` exposes the service on all interfaces, subject to firewall rules."
+        }
+      ]
+    },
+    {
+      "id": "net-dns",
+      "title": "DNS Lookups and Resolution",
+      "summary": "Query records with dig and nslookup, and understand why a name resolves incorrectly.",
+      "level": "beginner",
+      "tags": ["networking", "dns", "commands", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "DNS maps names to records. Common record types include `A` (IPv4), `AAAA` (IPv6), `CNAME` (alias), `MX` (mail), `TXT` (text/policy), and `NS` (name servers). DNS answers may be cached at the OS, router, or resolver level."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Query DNS with dig",
+          "code": "dig example.com A +short\ndig example.com AAAA +short\ndig example.com MX +short\ndig @1.1.1.1 example.com A +short",
+          "caption": "`+short` prints just the answer. `@server` queries a specific resolver, which helps compare local and public DNS results."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect system resolution",
+          "code": "getent hosts example.com\nresolvectl status\ncat /etc/resolv.conf",
+          "caption": "`getent hosts` uses the same name-service path as many applications. `resolvectl` works on systemd-resolved systems; `/etc/resolv.conf` may be a symlink managed by another service."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Temporary host override",
+          "code": "# Requires root; edit deliberately and remove later\nsudo sh -c 'printf \"127.0.0.1 app.local\\n\" >> /etc/hosts'\ngetent hosts app.local",
+          "caption": "`/etc/hosts` takes precedence on many systems and is useful for local testing. It does not fix production DNS and can confuse future debugging if forgotten.",
+          "warn": true
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Change DNS to test, not to guess",
+          "value": "If a public resolver returns the correct address but your system returns the wrong one, inspect caching and local configuration. Flushing cache commands depend on the resolver (systemd-resolved, dnsmasq, or the browser)."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "TTL and propagation",
+          "value": "DNS changes are limited by each record's TTL and recursive caches. \"Propagation\" is caches expiring, not a central switch. A low TTL before a planned change reduces the wait."
+        }
+      ]
+    },
+    {
+      "id": "net-ports-http",
+      "title": "Ports, Protocols, HTTP, and HTTPS",
+      "summary": "Map common services to ports and inspect HTTP responses with curl.",
+      "level": "beginner",
+      "tags": ["networking", "http", "ports", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A port identifies a service on a host. A connection is identified by the combination of protocol, source address/port, and destination address/port. HTTP is an application protocol sent over TCP; HTTPS is HTTP protected by TLS."
+        },
+        {
+          "type": "table",
+          "headers": ["Port", "Protocol", "Typical use"],
+          "rows": [
+            ["22", "TCP", "SSH"],
+            ["25 / 587", "TCP", "SMTP mail submission"],
+            ["53", "TCP/UDP", "DNS"],
+            ["80", "TCP", "HTTP"],
+            ["443", "TCP", "HTTPS"],
+            ["3306", "TCP", "MySQL / MariaDB"],
+            ["5432", "TCP", "PostgreSQL"],
+            ["6379", "TCP", "Redis"],
+            ["8080", "TCP", "Common local development HTTP"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect HTTP responses",
+          "code": "curl -I https://example.com\ncurl -sS -o /dev/null -w '%{http_code} %{time_total}s\\n' https://example.com\ncurl -sS https://example.com | head",
+          "caption": "`-I` sends a HEAD request and prints headers. `-o /dev/null` discards the body while `-w` prints timing and status. `-sS` hides progress but still shows errors."
+        },
+        {
+          "type": "md",
+          "value": "Common status codes: **200** OK, **301/302** redirect, **304** not modified, **400** bad request, **401** unauthenticated, **403** forbidden, **404** not found, **429** rate limited, **500** server error, **502/504** upstream failure or timeout. Redirects matter: `curl -IL` follows them."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "TLS warnings are meaningful",
+          "value": "Do not use `curl -k` or ignore certificate warnings to make a production problem disappear. A mismatch or expired certificate can indicate an attack, a wrong hostname, or a misconfigured proxy. Inspect the certificate and chain instead."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Ports do not prove service identity",
+          "value": "A service can listen on any port and a firewall can redirect traffic. Use the application protocol and response to confirm what is running. Opening ports to the internet without a firewall and authentication is dangerous."
+        }
+      ]
+    },
+    {
+      "id": "net-ssh",
+      "title": "SSH Connections and Tunnels",
+      "summary": "Connect through nonstandard ports, jump hosts, and local port forwarding.",
+      "level": "intermediate",
+      "tags": ["networking", "ssh", "security", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "SSH provides encrypted remote shells and can also forward TCP connections. The Linux reference covers key setup; this topic focuses on connection options and tunnels. Only forward ports on systems you are authorized to access."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Connect with options",
+          "code": "ssh -p 2222 user@server.example.com\nssh -i ~/.ssh/work_key user@server.example.com\nssh -v user@server.example.com\nssh -o ConnectTimeout=5 user@server.example.com",
+          "caption": "`-p` selects the port, `-i` a private key, `-v` verbose diagnostics, and `-o ConnectTimeout=5` avoids a long hang."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Jump through a bastion host",
+          "code": "ssh -J user@bastion.example.com user@internal.example.com\n\n# ~/.ssh/config equivalent\nHost internal\n    HostName internal.example.com\n    User user\n    ProxyJump user@bastion.example.com",
+          "caption": "`-J` connects through an intermediate host without opening a shell there. The bastion must be able to reach the internal host."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Local port forwarding",
+          "code": "ssh -L 8080:127.0.0.1:80 user@server.example.com",
+          "caption": "Opens `localhost:8080` on your machine and forwards it to port 80 as seen from the remote server. Keep the tunnel open while you use it. The remote target is resolved from the server's perspective."
+        },
+        {
+          "type": "table",
+          "headers": ["Option", "Meaning"],
+          "rows": [
+            ["`-p port`", "Remote SSH port"],
+            ["`-i key`", "Identity file"],
+            ["`-L local:host:port`", "Local port forward"],
+            ["`-R remote:host:port`", "Remote port forward"],
+            ["`-D 1080`", "Dynamic SOCKS proxy"],
+            ["`-J host`", "Jump through an intermediate host"],
+            ["`-N`", "Do not execute a remote command (useful for tunnels)"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Tunnels bypass network boundaries",
+          "value": "Port forwarding can expose internal services or bypass a network policy. Use it only with explicit authorization, bind local forwards to `127.0.0.1` unless you need otherwise, and close tunnels when finished. `-R` can expose your local services to a remote host."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Keep SSH config readable",
+          "value": "A per-host entry in `~/.ssh/config` avoids long command lines and mistakes. Use `Host *` for global defaults such as `ServerAliveInterval 60`, and keep file permissions restrictive."
+        }
+      ]
+    },
+    {
+      "id": "net-troubleshooting",
+      "title": "Connectivity Troubleshooting Steps",
+      "summary": "Work from the local interface outward: address, route, DNS, port, then application.",
+      "level": "beginner",
+      "tags": ["networking", "troubleshooting", "diagnostics", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A structured sequence prevents random guessing. Confirm what changed, when it changed, and whether the problem affects one host, one network, or every application. Keep notes as you go so you do not repeat tests."
+        },
+        {
+          "type": "md",
+          "value": "## 1. Check the local interface\n\nRun `ip -brief address`. Look for an address, an `UP` state, and a plausible subnet. A `169.254.x.x` address usually means DHCP failed. Check the gateway with `ip route`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Local checks",
+          "code": "ip -brief address\nip route\nping -c 3 <gateway-ip>\nping -c 3 1.1.1.1",
+          "caption": "If the gateway fails, the local network link or router is the likely problem. If the public IP works but names fail, move to DNS."
+        },
+        {
+          "type": "md",
+          "value": "## 2. Check DNS\n\nCompare resolution through the system and a public resolver. If the public resolver answers and the local one does not, inspect `/etc/resolv.conf`, `resolvectl status`, VPN settings, and firewall rules for port 53."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "DNS checks",
+          "code": "getent hosts example.com\ndig example.com +short\ndig @1.1.1.1 example.com +short",
+          "caption": "`getent` follows the system's configured name service. Use the same name in the failing application; case and trailing dots can matter in some contexts."
+        },
+        {
+          "type": "md",
+          "value": "## 3. Check the service and port\n\nA host can be reachable while the application is down. Test the exact port and protocol with `ss` on the server and `curl` or a TCP client from the client. Firewalls may allow ICMP but block the service port, or the reverse."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Service checks",
+          "code": "ss -lntp\ncurl -v --connect-timeout 5 http://example.com:8080/\n",
+          "caption": "`curl -v` shows connection, TLS, request, and response details. `--connect-timeout` prevents an indefinite wait. On the server, `ss -lntp` confirms the listener and bind address."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Document the change that broke it",
+          "value": "VPNs, proxy variables, DNS changes, firewall updates, and interface changes are common causes. Test from another network and another device to distinguish a client problem from a server or path problem. Check the application logs before changing network settings."
+        }
+      ]
+    }
+  ]
+}

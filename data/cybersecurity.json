@@ -1,0 +1,390 @@
+{
+  "id": "cybersecurity",
+  "title": "Cybersecurity",
+  "topics": [
+    {
+      "id": "cyber-terminology",
+      "title": "Security Terminology and Risk",
+      "summary": "Threats, vulnerabilities, risk, attack surface, and the CIA triad in plain language.",
+      "level": "beginner",
+      "tags": ["security", "beginner", "concepts", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Security work is about reducing the chance and impact of bad outcomes. Clear vocabulary separates what can go wrong from what you can control. This section is educational and defensive: it does not cover unauthorized access or exploitation."
+        },
+        {
+          "type": "table",
+          "headers": ["Term", "Meaning"],
+          "rows": [
+            ["Asset", "Something valuable: data, an account, a service, a device"],
+            ["Threat", "A potential cause of harm, such as an attacker or a flood"],
+            ["Vulnerability", "A weakness that could be exploited or triggered"],
+            ["Risk", "Likelihood and impact of a threat using a vulnerability"],
+            ["Attack surface", "All the ways an attacker could interact with a system"],
+            ["Control", "A safeguard that reduces risk"],
+            ["Exploit", "A technique that takes advantage of a vulnerability"],
+            ["Incident", "An event that actually harms or may harm security"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## The CIA triad\n\n- **Confidentiality:** only authorized people can read the data.\n- **Integrity:** data and code cannot be changed undetected.\n- **Availability:** systems remain usable when needed.\n\nA control can trade one for another. Strong encryption protects confidentiality but key loss can destroy availability. Backups help availability but must themselves be protected."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "A simple risk statement",
+          "code": "Asset: customer database\nThreat: stolen credentials\nVulnerability: no MFA on admin accounts\nImpact: data disclosure and account abuse\nControl: enforce MFA, least privilege, alerting\nResidual risk: accepted or further reduced",
+          "caption": "Writing risk down makes decisions reviewable. Vague worry is hard to prioritize; a concrete scenario can be tested."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Defense in depth",
+          "value": "Do not depend on one control. Updates, least privilege, strong authentication, logging, backups, and user education address different failure modes. Assume any single control can fail."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Scope and authorization",
+          "value": "Security testing of systems you do not own requires explicit written authorization and a defined scope. Curiosity is not permission. Use local labs for learning; never test against real third-party systems."
+        }
+      ]
+    },
+    {
+      "id": "cyber-auth",
+      "title": "Authentication and Authorization",
+      "summary": "Verify identity, then decide what that identity may do — with least privilege and safe sessions.",
+      "level": "beginner",
+      "tags": ["security", "authentication", "authorization", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "**Authentication** answers \"who are you?\" **Authorization** answers \"what are you allowed to do?\" A user can be authenticated and still unauthorized for an action. Applications must check authorization on the server for every sensitive request, not just hide buttons in the interface."
+        },
+        {
+          "type": "table",
+          "headers": ["Factor", "Example", "Notes"],
+          "rows": [
+            ["Something you know", "Password, PIN", "Reusable; weak if shared or reused"],
+            ["Something you have", "Authenticator app, hardware key", "Strong when paired with a password"],
+            ["Something you are", "Fingerprint, face", "Biometrics are not secret and cannot be reset"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Sessions and tokens\n\nAfter login, most web applications issue a session cookie or token. Protect it: use HTTPS, set cookies with `HttpOnly`, `Secure`, and an appropriate `SameSite` value, and expire idle sessions. Never store secrets in URLs or in client-side code that any visitor can read."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Server-side authorization check (pseudo-code)",
+          "code": "app.delete(\"/api/posts/:id\", async (req, res) => {\n  const post = await db.posts.findById(req.params.id);\n  if (!post) return res.status(404).end();\n\n  if (post.authorId !== req.user.id && !req.user.isAdmin) {\n    return res.status(403).json({ error: \"Forbidden\" });\n  }\n\n  await db.posts.remove(post.id);\n  res.status(204).end();\n});",
+          "caption": "The check happens on the server using the authenticated user, not a user ID supplied by the browser. Hiding a delete button is not access control."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Broken access control is common",
+          "value": "An attacker can change an object ID in a request. Always verify that the authenticated principal owns or may access the requested record (object-level authorization). Apply the same rule to APIs, exports, downloads, and admin endpoints."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Least privilege and separation of duties",
+          "value": "Grant the minimum permissions needed for a task and review them periodically. Use separate accounts for daily work and administration. Do not share root, database, or service credentials between people."
+        }
+      ]
+    },
+    {
+      "id": "cyber-hashing-encryption",
+      "title": "Hashing versus Encryption",
+      "summary": "Know when data should be one-way hashed, reversibly encrypted, or simply not stored.",
+      "level": "beginner",
+      "tags": ["security", "cryptography", "hashing", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Hashing is a **one-way** function: the same input produces the same fixed-length digest, and you cannot recover the input. Encryption is **reversible** with the correct key. Passwords should be hashed with a password-specific algorithm; sensitive data that must be read later is encrypted."
+        },
+        {
+          "type": "table",
+          "headers": ["Purpose", "Use", "Do not use"],
+          "rows": [
+            ["Verify integrity", "SHA-256 or another modern hash", "MD5/SHA-1 for security decisions"],
+            ["Store passwords", "Argon2id, bcrypt, scrypt with salt", "Plain text, unsalted fast hashes"],
+            ["Protect data at rest", "Authenticated encryption (AES-GCM, ChaCha20-Poly1305)", "Home-made crypto"],
+            ["Protect data in transit", "TLS 1.2+/1.3 with valid certificates", "Plain HTTP for credentials"],
+            ["Compare secrets", "Constant-time comparison", "Timing-sensitive `==` where applicable"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Password hashing with a library (example)",
+          "code": "from argon2 import PasswordHasher\nfrom argon2.exceptions import VerifyMismatchError\n\nph = PasswordHasher()\nhash_value = ph.hash(\"correct horse battery staple\")\n\ntry:\n    ph.verify(hash_value, supplied_password)\nexcept VerifyMismatchError:\n    print(\"Invalid password\")",
+          "caption": "A library handles salts, parameters, and encoded output. Never implement password hashing yourself. Store only the hash, never the original password. The placeholder `supplied_password` must come from your application's input flow."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Salts and peppers",
+          "value": "A unique salt per password prevents identical passwords from producing identical hashes and blocks precomputed tables. A pepper is an additional secret stored separately; it adds defense but does not replace proper hashing parameters."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Encryption key management",
+          "value": "Encryption is only as strong as key protection. Do not commit keys to Git, embed them in client code, or reuse one key everywhere. Rotate keys deliberately and plan how to decrypt data if a key is lost. Backups must cover both data and keys, separately."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "No custom cryptography",
+          "value": "Do not invent ciphers, hash combinations, or password schemes. Use maintained libraries and standard constructions. Cryptographic mistakes are difficult to detect and can provide a false sense of security."
+        }
+      ]
+    },
+    {
+      "id": "cyber-passwords-mfa",
+      "title": "Password Hygiene and MFA",
+      "summary": "Use password managers, unique passphrases, and phishing-resistant multi-factor authentication.",
+      "level": "beginner",
+      "tags": ["security", "passwords", "mfa", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Password reuse turns one breach into many. Use a password manager to generate and store unique credentials. Length matters more than forced complexity. Multi-factor authentication (MFA) adds a second proof, but not all MFA is equally resistant to phishing."
+        },
+        {
+          "type": "table",
+          "headers": ["MFA method", "Phishing resistance", "Notes"],
+          "rows": [
+            ["SMS code", "Low", "Better than nothing; vulnerable to SIM swap and interception"],
+            ["Authenticator app code", "Medium", "Time-based codes can be relayed by a real-time phishing proxy"],
+            ["Push approval", "Low–medium", "Approval fatigue and accidental taps are risks"],
+            ["Hardware security key / passkey", "High", "Origin-bound; strongly preferred for high-value accounts"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "A memorable passphrase",
+          "code": "four unrelated words plus a personal pattern\n\nExample structure (do not reuse this exact phrase):\nmaple-orbit-cactus-harbor-47",
+          "caption": "A password manager makes unique random passwords practical, so you rarely need to memorize one. For the manager's master password, use a long passphrase and enable MFA. Never share it in chat or email."
+        },
+        {
+          "type": "md",
+          "value": "## Account protection checklist\n\n- Enable MFA on email, banking, code hosting, and cloud accounts first.\n- Save recovery codes offline in a secure place.\n- Remove old devices, sessions, and app passwords you no longer use.\n- Check breach notifications and rotate exposed credentials.\n- Use a separate, less privileged account for everyday work.\n- Never approve an MFA prompt you did not initiate."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Never enter credentials from a link",
+          "value": "Open sites from a bookmark or by typing the domain. A message that pressures you to log in urgently is a common phishing pattern. If you already entered credentials, change the password from a known-good device and revoke active sessions."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Do not collect passwords you do not need",
+          "value": "Applications should delegate authentication to a trusted identity provider when possible. If you must handle passwords, use a proven framework, rate limiting, secure reset flows, and password hashing. Never log passwords or include them in error reports."
+        }
+      ]
+    },
+    {
+      "id": "cyber-linux-hardening",
+      "title": "Linux Hardening Basics",
+      "summary": "Reduce exposed services, keep software updated, and enforce least privilege on Linux hosts.",
+      "level": "intermediate",
+      "tags": ["security", "linux", "hardening", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Hardening is the process of reducing attack surface and limiting the impact of a compromise. Start with an inventory: what is installed, what listens on the network, who can log in, and what runs automatically. Change one thing at a time and keep console access available."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inventory exposed services",
+          "code": "ss -lntup\nsystemctl list-units --type=service --state=running\nsystemctl list-unit-files --state=enabled",
+          "caption": "Listeners on `0.0.0.0` or `::` are reachable from other hosts if the firewall allows it. Confirm whether each service is required. Listing is safe; stopping services can disrupt the system."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check updates and firewall state",
+          "code": "# Debian/Ubuntu\nsudo apt update && sudo apt list --upgradable\nsudo ufw status verbose\n\n# Fedora\nsudo dnf check-update\nsudo firewall-cmd --state\n\n# Arch\ncheckupdates",
+          "caption": "Package commands differ. Review upgrades before applying them, especially on production systems. Firewall tools may not be installed or enabled by default."
+        },
+        {
+          "type": "md",
+          "value": "## Practical hardening measures\n\n- Apply security updates promptly and remove unused packages.\n- Disable or remove unnecessary services; bind local-only services to `127.0.0.1`.\n- Use SSH keys, disable direct root login, and restrict who can connect.\n- Grant sudo only to accounts that need it; avoid shared accounts.\n- Enable a host firewall with default-deny inbound rules.\n- Keep backups, test restores, and protect backup credentials.\n- Review authentication and service logs; centralize them when possible."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Review recent authentication activity",
+          "code": "journalctl -u ssh --since \"24 hours ago\" --no-pager\nlast -n 10\nsudo -l",
+          "caption": "`sudo -l` shows your permitted sudo commands. Log formats vary; containers may not run systemd-journald. Treat logs as sensitive and avoid sharing them publicly without redaction."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not lock yourself out",
+          "value": "Before changing SSH configuration or firewall rules, keep an active session and test from a second session. Validate `sshd` configuration with `sudo sshd -t`. A default-deny firewall must allow your management connection. Use a recovery console when possible."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Defensive, not offensive",
+          "value": "This guide does not cover exploitation, persistence, or evasion. For learning, use an isolated local virtual machine that you own. Production changes should be reviewed, logged, and reversible."
+        }
+      ]
+    },
+    {
+      "id": "cyber-web-basics",
+      "title": "Web Security Fundamentals",
+      "summary": "Input handling, output encoding, access control, and secure session practices for web apps.",
+      "level": "intermediate",
+      "tags": ["security", "web", "defensive", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Most web vulnerabilities come from trusting input or forgetting a check on the server. The defensive baseline is: validate input, encode output for its context, enforce authorization on every request, use parameterized queries, and protect session state. This content explains defenses, not attack procedures."
+        },
+        {
+          "type": "table",
+          "headers": ["Risk", "Defensive practice"],
+          "rows": [
+            ["Injection (SQL, command)", "Parameterized queries; avoid shell interpolation; allowlists"],
+            ["Cross-site scripting (XSS)", "Context-aware output encoding; sanitize rich HTML; CSP"],
+            ["Broken access control", "Server-side object and function authorization checks"],
+            ["CSRF", "`SameSite` cookies, CSRF tokens for state-changing requests"],
+            ["Session theft", "HTTPS, `HttpOnly`/`Secure` cookies, rotation after login"],
+            ["Sensitive data exposure", "Minimize stored data; encrypt in transit and at rest"],
+            ["Open redirects", "Allowlist redirect destinations"],
+            ["Security misconfiguration", "Disable debug in production; least privilege; patched dependencies"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Prefer textContent over innerHTML",
+          "code": "// Safe for plain text\nnameEl.textContent = user.name;\n\n// Dangerous: user.name could contain markup\n// nameEl.innerHTML = user.name;\n\n// If HTML is required, sanitize with a maintained library\n// nameEl.innerHTML = DOMPurify.sanitize(trustedHtml);",
+          "caption": "Use the right sink for the data. Attribute, URL, JavaScript, and HTML contexts need different encoding. Sanitization is not a substitute for avoiding raw HTML when plain text suffices."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Parameterized SQL (example)",
+          "code": "const rows = await db.query(\n  \"SELECT id, email FROM users WHERE email = ?\",\n  [email]\n);",
+          "caption": "The placeholder binds the value as data rather than SQL syntax. The exact placeholder depends on the database driver."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "CSP and security headers",
+          "value": "A Content-Security-Policy can reduce the impact of injected scripts when configured carefully. Add `X-Content-Type-Options: nosniff`, a strict `Referrer-Policy`, and HSTS for HTTPS sites. Test headers in a staging environment; a broken CSP can disable legitimate scripts."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Do not test real sites",
+          "value": "Attempting injection or access-control bypasses against systems without written authorization is unethical and often illegal. Practice on deliberately vulnerable local applications in an isolated lab, and read their documentation for intended safe exercises."
+        }
+      ]
+    },
+    {
+      "id": "cyber-lab",
+      "title": "Safe Lab Setup and Responsible Testing",
+      "summary": "Build an isolated environment for defensive learning and keep testing legal and contained.",
+      "level": "beginner",
+      "tags": ["security", "lab", "ethics", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A security lab is a contained environment for learning. Use virtual machines or containers that you own, with no route to production networks or the public internet unless a specific exercise requires it. Take snapshots before experiments so you can restore quickly."
+        },
+        {
+          "type": "md",
+          "value": "## Lab principles\n\n1. **Isolation:** host-only or internal virtual networks; no bridged adapter to an untrusted network.\n2. **Ownership:** you own the hardware, hypervisor, and guest systems.\n3. **Authorization:** any exercise has a defined scope; no third-party targets.\n4. **Snapshots:** capture a clean state and restore after each exercise.\n5. **No real data:** use synthetic accounts and files.\n6. **Cleanup:** shut down and delete resources you no longer need."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check the lab VM's network exposure",
+          "code": "ip -brief address\nip route\nss -lntup",
+          "caption": "Confirm the VM only has the network you intended. A bridged interface can expose intentionally vulnerable services to your real LAN. Do not expose a lab service to the internet."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Vulnerable software is still dangerous",
+          "value": "Deliberately vulnerable applications can be exploited by anyone who can reach them. Keep them on an isolated network, bind to localhost where possible, and destroy the lab when finished. Do not install weak test services on a shared or production host."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Legal and ethical boundaries",
+          "value": "Authorization must be explicit, written, and limited to the agreed scope. A lab exercise does not grant permission to scan or test any other system. If you discover a real vulnerability, follow the organization's disclosure policy instead of exploiting it."
+        },
+        {
+          "type": "md",
+          "value": "## Keep notes\n\nRecord the guest image, network configuration, software versions, commands run, and observations. Notes make experiments reproducible and help you distinguish a real finding from a configuration mistake. Remove secrets and personal data from any notes you share."
+        }
+      ]
+    },
+    {
+      "id": "cyber-network-defense",
+      "title": "Defensive Network Inspection",
+      "summary": "Use logs and local traffic captures to understand authorized traffic and spot anomalies.",
+      "level": "intermediate",
+      "tags": ["security", "networking", "monitoring", "defensive"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Defensive inspection starts with a question: which host, service, and time window are you investigating? Packet captures can contain credentials, personal data, and sensitive traffic. Capture only what you need, on networks you own or are authorized to monitor, and delete the data afterward."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect local connections",
+          "code": "ss -tup\nss -tn state established\nsudo lsof -i :443",
+          "caption": "Start with metadata before capturing payloads. `ss` shows addresses, ports, and states. Process names may require elevated privileges."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Capture a small authorized sample",
+          "code": "sudo tcpdump -i any -c 50 -nn 'tcp port 443' -w /tmp/capture.pcap\nsudo tcpdump -r /tmp/capture.pcap -nn | head",
+          "caption": "`-c 50` stops after 50 packets. `-nn` keeps addresses and ports numeric. `-w` writes a pcap file for analysis in Wireshark. Never capture more than required.",
+          "warn": true
+        },
+        {
+          "type": "table",
+          "headers": ["Signal", "Possible cause"],
+          "rows": [
+            ["Many failed logins from one source", "Credential stuffing or a misconfigured client"],
+            ["Unexpected outbound connections", "Malware, a legitimate update, or a misconfigured service"],
+            ["Port scan pattern", "Reconnaissance or an inventory tool"],
+            ["Traffic to a rare external host", "Compromised host or shadow IT"],
+            ["Large uploads at odd hours", "Data exfiltration or a backup job"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Context beats a scary packet",
+          "value": "Unusual traffic is not automatically malicious. Correlate with service logs, deployment changes, and user reports. Document the timeline, affected hosts, and evidence before taking disruptive action."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Privacy and consent",
+          "value": "Capturing traffic on a network can expose other people's data and may be regulated. Obtain authorization, limit the capture filter and duration, restrict access to the files, and retain them only as long as necessary. Do not inspect traffic you are not permitted to see."
+        }
+      ]
+    }
+  ]
+}

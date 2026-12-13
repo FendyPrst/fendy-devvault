@@ -1,0 +1,382 @@
+{
+  "id": "troubleshooting",
+  "title": "Troubleshooting",
+  "topics": [
+    {
+      "id": "ts-permission-denied",
+      "title": "Permission Denied",
+      "summary": "Diagnose file, directory, ownership, and execution permission errors without opening everything to 777.",
+      "level": "beginner",
+      "tags": ["troubleshooting", "linux", "permissions", "errors"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\nA command fails with `Permission denied`, `Operation not permitted`, or `bash: ./script.sh: Permission denied`. Reading a file may work while writing or executing fails."
+        },
+        {
+          "type": "md",
+          "value": "## Likely causes\n\n- The file is not readable, writable, or executable by your user.\n- A parent directory lacks execute (`x`) permission, so you cannot traverse it.\n- The file belongs to another user and you are not in the right group.\n- The filesystem is mounted read-only or a security module (SELinux/AppArmor) is blocking access.\n- A script lacks a valid interpreter or executable bit."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Diagnose",
+          "code": "id\nls -ld . target-file\nls -l target-file\nnamei -l /full/path/to/target-file\nfindmnt -T /full/path/to/target-file",
+          "caption": "`namei -l` shows permissions on every path component. `findmnt -T` reveals whether the filesystem is mounted read-only."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Safe fixes",
+          "code": "# Give the owner write access to their own file\nchmod u+w target-file\n\n# Make a user's script executable\nchmod u+x script.sh\n\n# Change ownership of your own project (requires root)\nsudo chown -R \"$USER\":\"$USER\" ~/projects/my-app",
+          "caption": "Change only what is needed. `chown` on system paths can break services; use the original owner or package manager conventions.",
+          "warn": true
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Do not use chmod 777",
+          "value": "`chmod 777` gives every local user write and execute access. It hides the real cause and weakens security. Also avoid `chmod -R 777` on directories such as `/var/www` or `/etc`; use the correct owner and group instead."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nRun the original command again as the same user. If it still fails, check `namei -l` for a missing execute bit on a parent directory and inspect system logs for SELinux/AppArmor denials (for example `sudo ausearch -m AVC -ts recent` on systems with auditd)."
+        }
+      ]
+    },
+    {
+      "id": "ts-command-not-found",
+      "title": "Command Not Found",
+      "summary": "Find out whether a command is missing, misspelled, or not on your PATH.",
+      "level": "beginner",
+      "tags": ["troubleshooting", "linux", "path", "errors"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\n`bash: foo: command not found`, `zsh: command not found: foo`, or a script fails only under cron/systemd but works in your terminal."
+        },
+        {
+          "type": "md",
+          "value": "## Likely causes\n\n- The package is not installed.\n- The command is installed in a directory not listed in `PATH`.\n- A typo or an alias/function that only exists in your interactive shell.\n- `sudo` uses a different `PATH` than your user.\n- You are in a container or remote host that does not have the tool."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Diagnose",
+          "code": "command -v foo\ntype -a foo\necho \"$PATH\"\nls -l /usr/bin/foo /usr/local/bin/foo 2>/dev/null",
+          "caption": "`command -v` checks executables and builtins. `type -a` shows aliases, functions, and all matching executables. A blank result means the shell cannot find it."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Find the owning package",
+          "code": "# Debian/Ubuntu\ndpkg -S /usr/bin/foo\napt-file search bin/foo\n\n# Fedora\nrpm -qf /usr/bin/foo\n\n# Arch\npacman -Qo /usr/bin/foo",
+          "caption": "`apt-file` may require installation and an updated index. Package ownership is the reliable way to know which package provides a binary."
+        },
+        {
+          "type": "md",
+          "value": "## Fix\n\nInstall the package with your distribution's package manager, or add the correct directory to `PATH` for the current session (`export PATH=\"$HOME/.local/bin:$PATH\"`). For a permanent change, edit your shell profile (`~/.bashrc` or `~/.profile`) and open a new shell. For systemd services and cron, set an explicit absolute path or a complete environment."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not blindly download binaries",
+          "value": "A `curl ... | bash` installer runs remote code with your privileges. Prefer distribution packages or verified releases with checksums. Never add an untrusted directory to the front of your `PATH`."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nRun `command -v foo` and the command itself in a fresh shell. If a service still fails, inspect its unit file and environment (`systemctl cat <unit>`, `journalctl -u <unit>`) rather than assuming your interactive shell's `PATH` applies."
+        }
+      ]
+    },
+    {
+      "id": "ts-package-failures",
+      "title": "Package Installation Failures",
+      "summary": "Work through locks, repository errors, dependency conflicts, and full disks.",
+      "level": "intermediate",
+      "tags": ["troubleshooting", "packages", "linux", "errors"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\nA package manager refuses to install or upgrade: `Unable to acquire the dpkg frontend lock`, `failed to synchronize all databases`, `conflicting dependencies`, `no space left on device`, or a signature/repository error."
+        },
+        {
+          "type": "md",
+          "value": "## Diagnose in this order\n\n1. Read the complete error; it usually names the package, repository, or lock file.\n2. Check whether another package manager process is running.\n3. Check free disk space and inodes.\n4. Check network and DNS access to repositories.\n5. Check repository configuration and keyring validity."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Common diagnostics",
+          "code": "df -h /\ndf -i /\nps aux | grep -E 'apt|dnf|pacman'\nping -c 2 <repository-host>\n",
+          "caption": "A full root filesystem or exhausted inodes commonly causes confusing package errors. Replace `<repository-host>` with a host from your configured repository."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check package manager state",
+          "code": "# Debian/Ubuntu\nsudo apt update\nsudo apt --fix-broken install\n\n# Fedora\nsudo dnf check\nsudo dnf distro-sync\n\n# Arch\nsudo pacman -Syu",
+          "caption": "Run these only after reading the error. `--fix-broken` and `distro-sync` change installed packages; review the proposed transaction before confirming.",
+          "warn": true
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Locks and forced removals",
+          "value": "Do not delete `/var/lib/dpkg/lock*` or the pacman lock file while a package operation is running; that can corrupt the package database. Wait for the process to finish. If a lock persists after confirming no process is active, investigate before removing it. Never force-install incompatible packages to silence a dependency error."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nRun the install again and confirm the binary or service exists. For Debian-based systems, `sudo dpkg --audit` reports broken package states. On Arch, use a full upgrade; partial upgrades are unsupported. If a third-party repository caused the problem, disable it, refresh metadata, and retry."
+        }
+      ]
+    },
+    {
+      "id": "ts-git",
+      "title": "Git Authentication and Merge Conflicts",
+      "summary": "Fix rejected credentials and resolve conflicted merges without discarding work.",
+      "level": "intermediate",
+      "tags": ["troubleshooting", "git", "authentication", "merge"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Authentication symptoms\n\n`Authentication failed`, `Permission denied (publickey)`, repeated password prompts, or `remote: Support for password authentication was removed`. For HTTPS, a hosting provider may require a personal access token rather than an account password. For SSH, the offered key may be wrong or not authorized."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Authentication diagnostics",
+          "code": "git remote -v\nssh -vT git@github.com\nssh-add -l\nls -l ~/.ssh\n",
+          "caption": "`ssh -vT` shows which key is offered. Use the correct hostname for your provider. Do not paste tokens into terminal transcripts or commit them."
+        },
+        {
+          "type": "md",
+          "value": "## Merge conflict symptoms\n\n`CONFLICT (content): Merge conflict in <file>`, `Automatic merge failed; fix conflicts and then commit the result`, or a rebase stops with `Resolve all conflicts manually`. Git has marked the conflicting regions in the affected files."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Resolve a conflict",
+          "code": "git status\n# Open each conflicted file and remove the <<<<<<< ======= >>>>>>> markers\ngit add path/to/resolved-file\ngit commit\n\n# If you want to stop the merge instead\ngit merge --abort",
+          "caption": "Keep the correct combined content, not the markers. Stage only files you have actually reviewed. For a rebase, use `git rebase --continue` or `git rebase --abort`."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not resolve by deleting the other side blindly",
+          "value": "Choosing \"ours\" or \"theirs\" for an entire file can silently drop work. Read the conflicting hunks and understand both changes. Make a backup branch before complex conflict resolution, and never force-push to hide a conflict."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nRun `git status` until the working tree is clean and the operation is complete. Run the project's tests. For authentication, perform one fetch and one push from a fresh terminal to confirm credentials are actually working, and check that no token was written into `.git/config` in plain text on a shared machine."
+        }
+      ]
+    },
+    {
+      "id": "ts-port-in-use",
+      "title": "Port Already in Use",
+      "summary": "Find the process holding a port and choose a safe fix.",
+      "level": "beginner",
+      "tags": ["troubleshooting", "networking", "ports", "errors"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\nAn application fails to start with `EADDRINUSE`, `bind: address already in use`, `listen tcp :8080: bind: address already in use`, or a development server starts on a different port than expected."
+        },
+        {
+          "type": "md",
+          "value": "## Likely causes\n\n- Another instance of the same application is already running.\n- A different service uses the port.\n- A previous process did not exit cleanly.\n- The application is bound to a different address than you expected.\n- A container or proxy is publishing the port."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Find the owner",
+          "code": "ss -lntp | grep ':8080'\nsudo lsof -i :8080\nps -fp <PID>",
+          "caption": "`ss -lntp` lists listening TCP sockets with process information when permitted. Replace `8080` with your port. `lsof` may need installation."
+        },
+        {
+          "type": "md",
+          "value": "## Fix\n\nIf it is a stale process you own, stop it gracefully with `kill <PID>` and verify it exits. If it is a legitimate service, either stop that service deliberately or configure your application to use a free port. If a container publishes the port, stop or reconfigure the container. Re-check with `ss` after the change."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Kill deliberately",
+          "value": "Do not run `kill -9` on a process before identifying it. You may terminate a database, a desktop component, or another user's service and lose data. Killing PID 1 or a system service can destabilize the machine."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nStart your application again and confirm it is listening on the intended address. Use `ss -lntp | grep ':8080'` and open the service locally. If it should be reachable from another machine, remember that binding to `127.0.0.1` will not accept external connections."
+        }
+      ]
+    },
+    {
+      "id": "ts-dns",
+      "title": "DNS Resolution Failure",
+      "summary": "Separate a broken resolver from a broken network or a wrong hostname.",
+      "level": "beginner",
+      "tags": ["troubleshooting", "dns", "networking", "errors"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\n`Could not resolve host`, `Temporary failure in name resolution`, `Name or service not known`, or a browser shows a DNS error while direct IP connections still work."
+        },
+        {
+          "type": "md",
+          "value": "## Likely causes\n\n- No network connectivity or a failed VPN.\n- The configured DNS resolver is unreachable.\n- A typo, wrong domain, or a name that genuinely does not exist.\n- `/etc/hosts` or local resolver configuration is overriding DNS.\n- A firewall blocks port 53, or the resolver is rate-limiting you."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Diagnose",
+          "code": "ip route\ngetent hosts example.com\ndig @1.1.1.1 example.com +short\ncat /etc/resolv.conf\nresolvectl status\n",
+          "caption": "Compare system resolution with a public resolver. If `1.1.1.1` answers but the system resolver does not, focus on local resolver configuration or VPN settings."
+        },
+        {
+          "type": "md",
+          "value": "## Safe fixes\n\nReconnect the network or VPN and retry. Correct a typo in the hostname. If a local override is stale, remove it from `/etc/hosts` with care. If you manage the resolver, point it at reachable servers and restart the resolver service. Do not disable DNS security features just to make one lookup succeed."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Editing resolver configuration",
+          "value": "`/etc/resolv.conf` is often generated and may be overwritten. On systemd-resolved systems, configure the resolver through the appropriate network manager interface. Keep an existing connection while testing remote DNS changes."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nRun `getent hosts example.com` and open the service by name. Test both a cached name and a new one. If only one application fails, check its proxy settings and resolver configuration rather than assuming the whole system is broken."
+        }
+      ]
+    },
+    {
+      "id": "ts-ssh",
+      "title": "SSH Connection Errors",
+      "summary": "Troubleshoot refused connections, timeouts, key rejection, and host-key warnings.",
+      "level": "intermediate",
+      "tags": ["troubleshooting", "ssh", "networking", "security"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\n- `Connection refused` — something actively rejected the connection.\n- `Connection timed out` — no response, often a firewall, route, or wrong address.\n- `Permission denied (publickey)` — the server rejected your key.\n- `Host key verification failed` or a changed fingerprint warning.\n- `Too many authentication failures` — too many keys were offered."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Diagnose",
+          "code": "ssh -vvv user@host\nping -c 3 host\nss -lntp | grep ':22'\nls -ld ~/.ssh\nls -l ~/.ssh/authorized_keys\n",
+          "caption": "`-vvv` shows connection and authentication details. Run the `ss` command on the server (or a host you control) to confirm SSH is listening."
+        },
+        {
+          "type": "table",
+          "headers": ["Symptom", "Common cause"],
+          "rows": [
+            ["Connection refused", "SSH not running, wrong port, or firewall rejecting"],
+            ["Timed out", "Wrong host/IP, routing issue, or firewall dropping packets"],
+            ["Permission denied (publickey)", "Key not in `authorized_keys`, wrong key, or too-open permissions"],
+            ["Host key changed", "Server reinstalled, DNS/load balancer change, or interception"],
+            ["Too many authentication failures", "Agent offers many keys before the correct one"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Fix and verify\n\nConfirm the hostname, port, and username. On the server, ensure `sshd` is running and the firewall allows your management connection. For key rejection, verify `~/.ssh` is `700`, `authorized_keys` is `600`, and the public key matches the private key. Use `ssh -i ~/.ssh/specific_key` or an `IdentityFile` entry to select the right key."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "A changed host key is a warning",
+          "value": "Do not delete the old key from `known_hosts` just to silence the warning. Verify the new fingerprint through a trusted channel or console first. A changed key can indicate a reinstall, but it can also indicate interception."
+        },
+        {
+          "type": "md",
+          "value": "## Avoid locking yourself out\n\nTest configuration changes from a second session before closing the first. Validate the server config with `sudo sshd -t`. Keep a console or recovery path. When changing firewall rules, allow your current source address before enabling default-deny inbound policy."
+        }
+      ]
+    },
+    {
+      "id": "ts-python-module",
+      "title": "Python Module Not Found",
+      "summary": "Fix ModuleNotFoundError caused by the wrong interpreter, environment, or install path.",
+      "level": "beginner",
+      "tags": ["troubleshooting", "python", "venv", "errors"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\n`ModuleNotFoundError: No module named 'requests'`, `ImportError: cannot import name ...`, or a package works in one terminal but not in another, in cron, or under systemd."
+        },
+        {
+          "type": "md",
+          "value": "## Likely causes\n\n- The package is not installed in the interpreter running the code.\n- A virtual environment is not activated, or the script uses a different Python.\n- You installed with `pip` for one Python version and run another.\n- The module name differs from the package name.\n- The current working directory shadows the module with a local file of the same name."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Diagnose the interpreter",
+          "code": "which python3\npython3 -c 'import sys; print(sys.executable); print(sys.path)'\npython3 -m pip show requests\n",
+          "caption": "Compare `which python3`, `sys.executable`, and the pip used for installation. Prefer `python3 -m pip` so pip targets that exact interpreter."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Install in the active environment",
+          "code": "cd ~/projects/my-app\npython3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install requests\npython -c 'import requests; print(requests.__version__)'",
+          "caption": "Create and activate a project environment, then install with the interpreter's pip. The import check confirms the package is visible."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Avoid sudo pip",
+          "value": "`sudo pip install` writes into the system Python and can break OS packages. Modern distributions may block it with `externally-managed-environment`. Use a virtual environment. Do not copy site-packages directories between machines or Python versions."
+        },
+        {
+          "type": "md",
+          "value": "## Verify\n\nRun the failing script with the same interpreter and environment used in production. For services, set `ExecStart` to the virtual environment's Python or activate the environment in a wrapper script. Add `requirements.txt` and install with `python -m pip install -r requirements.txt` for reproducible setups."
+        }
+      ]
+    },
+    {
+      "id": "ts-json",
+      "title": "JSON Parsing Errors",
+      "summary": "Read JSONDecodeError messages, find the malformed token, and validate the payload.",
+      "level": "beginner",
+      "tags": ["troubleshooting", "json", "errors", "web"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Symptoms\n\nPython raises `json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes` or `Expecting value: line 1 column 1 (char 0)`. JavaScript reports `Unexpected token` or `Unexpected end of JSON input`. An API client fails even though the endpoint looks healthy."
+        },
+        {
+          "type": "md",
+          "value": "## Likely causes\n\n- Trailing commas, single quotes, comments, or unquoted keys.\n- Truncated output or an empty response body.\n- The server returned HTML (an error page or login page) instead of JSON.\n- A byte-order mark or invisible characters at the start.\n- The code parses a response twice, or reads it before the request completes."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Validate a file",
+          "code": "python3 -m json.tool data.json\njq . data.json\nhead -c 200 response.txt\n",
+          "caption": "`python3 -m json.tool` prints an error with line and column. `jq` is stricter and convenient for inspection. Use `head` to see whether the payload is HTML or truncated."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Show the useful part of the error",
+          "code": "import json\n\ntry:\n    with open(\"data.json\", encoding=\"utf-8\") as handle:\n        data = json.load(handle)\nexcept json.JSONDecodeError as error:\n    print(f\"line {error.lineno}, column {error.colno}: {error.msg}\")\n    raise",
+          "caption": "The exception includes `lineno`, `colno`, `pos`, and `msg`. Inspect that location in the raw file; the actual mistake is often just before it."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Check the response before parsing",
+          "code": "const response = await fetch(\"/api/data\");\nconst contentType = response.headers.get(\"content-type\") || \"\";\nconst text = await response.text();\n\nif (!response.ok || !contentType.includes(\"application/json\")) {\n  throw new Error(`Expected JSON, got ${response.status}: ${text.slice(0, 120)}`);\n}\n\nconst data = JSON.parse(text);",
+          "caption": "Read the body once as text so you can inspect it on failure. Do not call both `response.json()` and `response.text()`; the body can only be consumed once."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Common JSON fixes",
+          "value": "Use double quotes for keys and strings, remove trailing commas and comments, and ensure the response is complete. If an API returns HTML on error, check the status code and authentication rather than editing the JSON parser."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About DevVault — standards, privacy, and responsible use</title>
+  <meta name="description" content="Learn how DevVault is built, how it stores bookmarks locally, and the accuracy, safety, and privacy standards behind its technical reference content.">
+  <!-- ===== SOCIAL MEDIA PREVIEW (Open Graph + Twitter/X) ===== -->
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="DevVault">
+  <meta property="og:title"       content="About DevVault — standards, privacy, and responsible use">
+  <meta property="og:description" content="Learn how DevVault is built, how it stores bookmarks locally, and the accuracy, safety, and privacy standards behind its technical reference content.">
+  <meta property="og:url"         content="https://fendy-devvault.vercel.app/about.html">
+  <meta property="og:image"       content="https://fendy-devvault.vercel.app/preview.jpg">
+  <meta property="og:image:secure_url" content="https://fendy-devvault.vercel.app/preview.jpg">
+  <meta property="og:image:type"  content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"   content="DevVault — Your technical knowledge, organized">
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="About DevVault — standards, privacy, and responsible use">
+  <meta name="twitter:description" content="Learn how DevVault is built, how it stores bookmarks locally, and the accuracy, safety, and privacy standards behind its technical reference content.">
+  <meta name="twitter:image"       content="https://fendy-devvault.vercel.app/preview.jpg">
+  <meta name="twitter:image:alt"   content="DevVault — Your technical knowledge, organized">
+  <!-- ======================================================== -->
+  <meta name="theme-color" content="#060a12">
+  <meta name="color-scheme" content="dark light">
+  <meta name="author" content="Danish Affandi">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("devvault:theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (error) { /* storage may be disabled */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="icon-btn menu-btn" type="button" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="index.html" aria-label="DevVault home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M16 18l16 30 16-30" fill="none" stroke="#6ea1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18h16" fill="none" stroke="#43e5a0" stroke-width="4" stroke-linecap="round" opacity=".85"/></svg></span>
+        <span class="brand-name">DevVault <span>/ reference</span></span>
+      </a>
+      <button class="header-search" type="button" data-search-open aria-label="Search DevVault (Control K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+        <span class="placeholder">Search commands, topics, errors…</span>
+        <span class="kbd" aria-hidden="true">Ctrl K</span>
+      </button>
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>
+        </button>
+        <a class="header-about" href="about.html" aria-current="page">About</a>
+      </div>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="container"><p class="noscript-note"><strong>JavaScript is required.</strong> DevVault loads its reference topics and search index from local JSON files. Enable JavaScript to browse, search, bookmark, and copy code.</p></div>
+  </noscript>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <p class="sidebar-label">Vault</p>
+        <nav class="nav-group" aria-label="Vault pages">
+          <a class="nav-link" data-nav-id="home" href="index.html"><span class="nav-glyph" aria-hidden="true">HM</span>Home</a>
+          <a class="nav-link" data-nav-id="bookmarks" href="bookmarks.html"><span class="nav-glyph" aria-hidden="true">SV</span>Saved</a>
+          <a class="nav-link" data-nav-id="about" href="about.html" aria-current="page"><span class="nav-glyph" aria-hidden="true">AB</span>About</a>
+        </nav>
+        <p class="sidebar-label sidebar-label-spaced">Categories</p>
+        <nav class="nav-group" aria-label="Knowledge categories">
+          <a class="nav-link" data-nav-id="linux" href="linux.html"><span class="nav-glyph" aria-hidden="true">LX</span>Linux Reference<span class="nav-count" data-nav-count="linux">10</span></a>
+          <a class="nav-link" data-nav-id="git" href="git.html"><span class="nav-glyph" aria-hidden="true">GT</span>Git Reference<span class="nav-count" data-nav-count="git">8</span></a>
+          <a class="nav-link" data-nav-id="web-development" href="web-development.html"><span class="nav-glyph" aria-hidden="true">WB</span>Web Development<span class="nav-count" data-nav-count="web-development">9</span></a>
+          <a class="nav-link" data-nav-id="programming" href="programming.html"><span class="nav-glyph" aria-hidden="true">PY</span>Programming<span class="nav-count" data-nav-count="programming">7</span></a>
+          <a class="nav-link" data-nav-id="databases" href="databases.html"><span class="nav-glyph" aria-hidden="true">DB</span>Databases<span class="nav-count" data-nav-count="databases">6</span></a>
+          <a class="nav-link" data-nav-id="networking" href="networking.html"><span class="nav-glyph" aria-hidden="true">NW</span>Networking<span class="nav-count" data-nav-count="networking">7</span></a>
+          <a class="nav-link" data-nav-id="cybersecurity" href="cybersecurity.html"><span class="nav-glyph" aria-hidden="true">CY</span>Cybersecurity<span class="nav-count" data-nav-count="cybersecurity">8</span></a>
+          <a class="nav-link" data-nav-id="regex" href="regex.html"><span class="nav-glyph" aria-hidden="true">RX</span>Regex Library<span class="nav-count" data-nav-count="regex">4</span></a>
+          <a class="nav-link" data-nav-id="troubleshooting" href="troubleshooting.html"><span class="nav-glyph" aria-hidden="true">TS</span>Troubleshooting<span class="nav-count" data-nav-count="troubleshooting">9</span></a>
+          <a class="nav-link" data-nav-id="roadmaps" href="roadmaps.html"><span class="nav-glyph" aria-hidden="true">RM</span>Learning Roadmaps<span class="nav-count" data-nav-count="roadmaps">6</span></a>
+        </nav>
+        <div class="sidebar-note">
+          <strong>Local-first by design</strong>
+          Bookmarks and history stay in this browser. No account and no tracking.
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+    <main class="main" id="main-content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a><span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">About</span>
+      </nav>
+
+      <header class="page-intro">
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> About the vault</span>
+        <h1>Built for the moment you need an answer.</h1>
+        <p>DevVault is a static, searchable knowledge library for developers, Linux users, cybersecurity learners, and IT students. It favors accurate commands, plain explanations, and clear warnings over volume.</p>
+        <div class="page-meta">
+          <span>v<span data-version>1.0.0</span></span>
+          <span>10 categories · 74 topics</span>
+          <span>Developer: Danish Affandi</span>
+          <span>Built <time datetime="2026-12-13">13 December 2026</time></span>
+          <span>No accounts · no tracking</span>
+        </div>
+      </header>
+
+      <div class="about-grid">
+        <section class="about-card" id="what">
+          <h2>What DevVault is</h2>
+          <p>A reference you can search, read on a phone, and keep open beside a terminal. Each category is a set of focused topics rather than a long, unscannable page.</p>
+          <ul>
+            <li>Commands, syntax, examples, and explanations in one place.</li>
+            <li>Structured troubleshooting guides with symptoms, causes, diagnostics, fixes, and verification.</li>
+            <li>Roadmaps with stages, objectives, exercises, and clear prerequisites.</li>
+            <li>Global search across titles, summaries, tags, and full article text.</li>
+          </ul>
+        </section>
+
+        <section class="about-card" id="standards">
+          <h2>Content standards</h2>
+          <p>Examples are written for the environment named in the topic. Linux syntax is not assumed to be universal across distributions, and regex flavors are called out where they differ.</p>
+          <ul>
+            <li>Destructive or system-changing commands carry a visible warning.</li>
+            <li>Unsafe shortcuts such as <code>chmod 777</code> are named as unsafe, not recommended.</li>
+            <li>Environment-dependent behavior is marked instead of presented as universal.</li>
+            <li>Security material is educational and defensive. It does not teach unauthorized access, credential theft, malware, or evasion.</li>
+          </ul>
+        </section>
+
+        <section class="about-card" id="privacy">
+          <h2>Privacy and local storage</h2>
+          <p>DevVault does not require an account and does not include analytics or tracking by default. The site uses browser storage only for features you choose to use.</p>
+          <ul>
+            <li>Bookmarks: <code>devvault:bookmarks:v1</code></li>
+            <li>Recently viewed topics: <code>devvault:recent:v1</code></li>
+            <li>Theme preference: <code>devvault:theme</code></li>
+            <li>Search index cache: session storage only, cleared when the tab session ends.</li>
+          </ul>
+          <p>Clearing this site's data removes saved topics, history, and the theme preference. Nothing is synchronized to another device.</p>
+        </section>
+
+        <section class="about-card" id="security">
+          <h2>Security and responsible use</h2>
+          <p>Reading a command is not the same as understanding it. Check the path, the user, the target, and the rollback plan before changing a system. Take a snapshot or backup before risky work.</p>
+          <p>Cybersecurity content is intended for defending systems you own or are authorized to assess. Never use it to access accounts, systems, or data without permission. Practice in isolated labs and report vulnerabilities through the owner's disclosure process.</p>
+        </section>
+
+        <section class="about-card" id="corrections">
+          <h2>Corrections and maintenance</h2>
+          <p>The content lives in <code>data/*.json</code>; the presentation lives in <code>assets/</code>. To correct a topic, edit its JSON entry, validate the file, and redeploy. The <a href="README.md">README</a> documents the schema, local preview, and deployment steps.</p>
+          <p>When updating a category, keep the <code>topics</code> count in <code>data/categories.json</code> in sync with the number of entries. The sidebar and dashboard read both files.</p>
+        </section>
+
+        <section class="about-card" id="technology">
+          <h2>How it is built</h2>
+          <p>Semantic HTML5, modern CSS with custom properties, and vanilla JavaScript. No framework, no build step, no backend, and no database. Content is stored as JSON and rendered in the browser, so the same files work on GitHub Pages, Cloudflare Pages, or any static host.</p>
+          <p>The site runs without a network connection after the assets have been cached by the browser, except for the first uncached load of a category file.</p>
+        </section>
+
+        <section class="about-card" id="credits">
+          <h2>Developer and build</h2>
+          <ul>
+            <li><strong>Developer:</strong> Danish Affandi</li>
+            <li><strong>Website built:</strong> <time datetime="2026-12-13">13 December 2026</time></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="section" aria-labelledby="principles-title">
+        <div class="section-head">
+          <div>
+            <h2 id="principles-title">Principles</h2>
+            <p>Constraints that keep the reference useful.</p>
+          </div>
+        </div>
+        <div class="principle-grid">
+          <div class="principle">
+            <h3>Accuracy over volume</h3>
+            <p>Every topic should earn its place with correct syntax, a working example, and an explanation of the tradeoffs.</p>
+          </div>
+          <div class="principle">
+            <h3>Warnings before commands</h3>
+            <p>If a command can delete data or change system state, the warning comes before the copy button, not after.</p>
+          </div>
+          <div class="principle">
+            <h3>Local-first privacy</h3>
+            <p>Bookmarks and history stay in the browser. No accounts, no analytics, and no third-party tracking scripts.</p>
+          </div>
+          <div class="principle">
+            <h3>Accessible by default</h3>
+            <p>Keyboard navigation, visible focus, semantic landmarks, readable contrast, and reduced-motion support are part of the baseline.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="DevVault home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M16 18l16 30 16-30" fill="none" stroke="#6ea1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18h16" fill="none" stroke="#43e5a0" stroke-width="4" stroke-linecap="round" opacity=".85"/></svg></span>
+          <span class="brand-name">DevVault <span>/ reference</span></span>
+        </a>
+        <p>An educational reference for developers, Linux users, and IT learners. Commands can change or delete data: read the explanation and warnings before running anything.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="linux.html">Linux</a></li>
+          <li><a href="git.html">Git</a></li>
+          <li><a href="web-development.html">Web development</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="roadmaps.html">Learning roadmaps</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <ul>
+          <li><a href="about.html">About &amp; disclaimer</a></li>
+          <li><a href="about.html#corrections">Corrections guide</a></li>
+          <li><a href="README.md">Project README</a></li>
+          <li><a href="bookmarks.html">Saved topics</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Educational reference · understand commands before running them.</span>
+      <span class="footer-credits">Built by <a href="about.html#credits">Danish Affandi</a> · <time datetime="2026-12-13">13 December 2026</time></span>
+      <span class="version">v<span data-version>1.0.0</span> · <span data-total-topics>74</span> references · © <span data-year>2026</span> DevVault</span>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" data-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="assets/js/highlight.js"></script>
+  <script src="assets/js/markdown.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/search.js"></script>
+  <script src="assets/js/navigation.js"></script>
+</body>
+</html>

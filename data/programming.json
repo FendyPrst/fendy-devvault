@@ -1,0 +1,360 @@
+{
+  "id": "programming",
+  "title": "Programming",
+  "topics": [
+    {
+      "id": "python-basics",
+      "title": "Python Syntax and Data Types",
+      "summary": "Variables, strings, numbers, lists, dictionaries, and the syntax rules that matter.",
+      "level": "beginner",
+      "tags": ["python", "beginner", "programming", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Python uses indentation to define blocks: four spaces is the common convention. Names are case-sensitive, and there is no `let` or `var` keyword—assignment creates a binding. Run a file with `python3 file.py` or start an interactive session with `python3`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Variables and strings",
+          "code": "name = \"Ada\"\nage = 36\nskills = [\"Python\", \"Linux\", \"Git\"]\nprofile = {\"name\": name, \"active\": True}\n\nprint(f\"{name} is {age} years old\")\nprint(\" | \".join(skills))\nprint(profile[\"name\"], profile.get(\"missing\", \"unknown\"))",
+          "caption": "An f-string starts with `f` and embeds expressions in braces. `dict.get()` returns a default instead of raising `KeyError`."
+        },
+        {
+          "type": "table",
+          "headers": ["Type", "Example", "Mutable?"],
+          "rows": [
+            ["`str`", "`\"hello\"`", "No"],
+            ["`int`", "`42`", "No"],
+            ["`float`", "`3.14`", "No"],
+            ["`bool`", "`True`, `False`", "No"],
+            ["`list`", "`[1, 2, 3]`", "Yes"],
+            ["`tuple`", "`(1, 2)`", "No"],
+            ["`dict`", "`{\"key\": \"value\"}`", "Yes"],
+            ["`set`", "`{1, 2, 3}`", "Yes"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Lists, dictionaries, and slicing",
+          "code": "numbers = [10, 20, 30, 40, 50]\nprint(numbers[0])       # 10\nprint(numbers[-1])      # 50\nprint(numbers[1:4])     # [20, 30, 40]\nnumbers.append(60)\n\nconfig = {\"host\": \"localhost\", \"port\": 8080}\nconfig[\"debug\"] = True\nfor key, value in config.items():\n    print(key, \"=\", value)",
+          "caption": "Slices exclude the stop index. List indices start at 0. Iterating a dictionary with `.items()` yields key-value pairs."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Check with type() and isinstance()",
+          "value": "Use `type(value)` when debugging and `isinstance(value, (int, float))` when checking behavior. Python numbers can be large integers or floats; floating-point arithmetic can produce rounding artifacts such as `0.1 + 0.2`."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Python 3 only",
+          "value": "This reference targets Python 3. On many systems `python` may be missing or point to Python 2; use `python3` and `pip3` explicitly unless your environment is configured otherwise."
+        }
+      ]
+    },
+    {
+      "id": "python-control-flow",
+      "title": "Conditions and Loops",
+      "summary": "Control program flow with if statements, for loops, while loops, and comprehensions.",
+      "level": "beginner",
+      "tags": ["python", "beginner", "control-flow", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Python uses `if`, `elif`, and `else` for branching. A condition is truthy or falsy; empty collections, `0`, `None`, and empty strings are falsy. Blocks are defined by indentation, and the line introducing a block ends with a colon."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Conditions",
+          "code": "score = 82\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n\nprint(grade)",
+          "caption": "Only the first matching branch runs. Use `is` for `None` checks: `if value is None:`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "for and while loops",
+          "code": "for index, name in enumerate([\"Ada\", \"Lin\", \"Sam\"], start=1):\n    print(index, name)\n\ncount = 3\nwhile count > 0:\n    print(\"countdown\", count)\n    count -= 1\n\nfor number in range(1, 6):\n    if number == 4:\n        break\n    print(number)",
+          "caption": "`enumerate` provides both index and value. `range(1, 6)` yields 1 through 5. `break` exits the loop; `continue` skips to the next iteration."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "List comprehensions",
+          "code": "numbers = [1, 2, 3, 4, 5, 6]\nevens = [n for n in numbers if n % 2 == 0]\nsquares = {n: n * n for n in numbers}\n\nprint(evens)    # [2, 4, 6]\nprint(squares)  # {1: 1, 2: 4, 3: 9, ...}",
+          "caption": "Comprehensions create a new collection in one expression. Keep them short; a multi-step loop is clearer when the logic grows."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Avoid infinite loops",
+          "value": "A `while` loop needs a condition that can become false, usually by updating a variable inside the loop. If you are experimenting in a terminal, press **Ctrl+C** to interrupt a runaway program. Never run an unbounded loop that writes files or sends requests."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Truthiness is convenient but be explicit",
+          "value": "`if items:` is idiomatic for \"not empty\", but use `if items is not None:` when an empty list is meaningful. Clear intent prevents subtle bugs."
+        }
+      ]
+    },
+    {
+      "id": "python-functions-modules",
+      "title": "Functions and Modules",
+      "summary": "Write reusable functions, understand scope, and organize code across modules.",
+      "level": "beginner",
+      "tags": ["python", "functions", "modules", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A function groups reusable behavior. Define it with `def`, pass parameters, and return a value with `return`. Functions without an explicit return produce `None`. Modules are `.py` files that can be imported by name."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Define and call functions",
+          "code": "def greet(name, greeting=\"Hello\"):\n    \"\"\"Return a greeting string.\"\"\"\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Ada\"))\nprint(greet(\"Lin\", greeting=\"Hi\"))\n\n\ndef summarize(*values, **options):\n    return sum(values), options.get(\"label\", \"total\")\n\nprint(summarize(1, 2, 3, label=\"sum\"))",
+          "caption": "Default arguments follow required parameters. `*args` collects positional arguments and `**kwargs` collects keyword arguments."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Do not use a mutable default argument",
+          "value": "`def add(item, bucket=[]):` reuses the same list across calls, so items accumulate unexpectedly. Use `def add(item, bucket=None):` and create a new list inside the function when `bucket is None`."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Imports and modules",
+          "code": "# file: tools.py\ndef slugify(text):\n    return text.lower().replace(\" \", \"-\")\n\n# file: main.py\nfrom tools import slugify\n\nprint(slugify(\"Hello World\"))\n\nif __name__ == \"__main__\":\n    print(\"Running as a script\")",
+          "caption": "The `if __name__ == \"__main__\":` block runs only when the file is executed directly, not when it is imported. Keep scripts and reusable modules separate."
+        },
+        {
+          "type": "table",
+          "headers": ["Concept", "Meaning"],
+          "rows": [
+            ["Parameter", "Name declared in the function definition"],
+            ["Argument", "Value supplied when calling the function"],
+            ["Return value", "Result sent back to the caller"],
+            ["Scope", "Where a name is visible; local names stay inside a function"],
+            ["Module", "A `.py` file imported by another file"],
+            ["Package", "A directory of modules, usually with `__init__.py`"],
+            ["Virtual environment", "An isolated Python installation for one project"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Small functions are easier to test",
+          "value": "A function that reads input, transforms data, and prints results is hard to reuse. Separate pure computation from I/O so you can test the logic with fixed inputs."
+        }
+      ]
+    },
+    {
+      "id": "python-files-errors",
+      "title": "Files, JSON, and Exceptions",
+      "summary": "Read and write files safely, parse JSON, and handle errors without hiding bugs.",
+      "level": "intermediate",
+      "tags": ["python", "files", "exceptions", "json"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Use a `with` statement when opening files: it closes the file even if an error occurs. Always specify an encoding for text files (`utf-8` is a good default). Write modes matter: `w` truncates, `a` appends, and `r` reads."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Read and write text files",
+          "code": "from pathlib import Path\n\npath = Path(\"notes.txt\")\npath.write_text(\"first line\\n\", encoding=\"utf-8\")\n\nwith path.open(\"a\", encoding=\"utf-8\") as handle:\n    handle.write(\"second line\\n\")\n\nwith path.open(\"r\", encoding=\"utf-8\") as handle:\n    for line in handle:\n        print(line.rstrip())",
+          "caption": "`pathlib.Path` handles paths cleanly. Opening in `a` mode appends; `w` would replace the entire file. Iterating a file yields lines."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Read and write JSON",
+          "code": "import json\n\nwith open(\"config.json\", \"r\", encoding=\"utf-8\") as handle:\n    config = json.load(handle)\n\nconfig[\"debug\"] = False\n\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as handle:\n    json.dump(config, handle, indent=2)\n    handle.write(\"\\n\")",
+          "caption": "`json.load` reads from a file object; `json.loads` parses a string. `indent=2` makes the output readable. Writing with `w` replaces the file."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Handle specific exceptions",
+          "code": "import json\n\ntry:\n    with open(\"config.json\", \"r\", encoding=\"utf-8\") as handle:\n        config = json.load(handle)\nexcept FileNotFoundError:\n    config = {}\n    print(\"No config yet; using defaults\")\nexcept json.JSONDecodeError as error:\n    print(f\"Invalid JSON at line {error.lineno}, column {error.colno}\")\n    raise",
+          "caption": "Catch the errors you can handle. Re-raise or log unexpected failures instead of silently continuing with invalid state."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Destructive file modes",
+          "value": "Opening a file with `w` replaces its contents immediately. Check the path and use a temporary file plus `os.replace` when updating important data. Do not run file-writing scripts with `sudo` or against directories you do not own."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Avoid bare except",
+          "value": "`except:` catches everything, including `KeyboardInterrupt`, and hides real bugs. Catch `ValueError`, `FileNotFoundError`, or other specific types. Use `finally` for cleanup that must always run."
+        }
+      ]
+    },
+    {
+      "id": "python-venv",
+      "title": "Virtual Environments and Packages",
+      "summary": "Isolate project dependencies with venv and install packages without breaking the system Python.",
+      "level": "beginner",
+      "tags": ["python", "pip", "venv", "packages"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A virtual environment is a project-local Python installation with its own packages. It prevents one project's dependency versions from breaking another's. Create one per project and activate it in each shell session."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create and activate a virtual environment",
+          "code": "cd ~/projects/my-app\npython3 -m venv .venv\nsource .venv/bin/activate\npython --version\npip --version",
+          "caption": "The prompt usually shows `(.venv)`. The activation script is `.venv/bin/activate` on Linux/macOS and `.venv\\Scripts\\activate` on Windows (PowerShell: `.venv\\Scripts\\Activate.ps1`)."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Install and record dependencies",
+          "code": "python -m pip install --upgrade pip\npython -m pip install requests\npython -m pip freeze > requirements.txt\npython -m pip install -r requirements.txt",
+          "caption": "`python -m pip` ensures the pip belonging to the active interpreter is used. `requirements.txt` makes the environment reproducible."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Leave the environment",
+          "code": "deactivate",
+          "caption": "The installed packages remain in `.venv`; they are not available outside it. Delete the directory to remove the environment."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Externally managed environments",
+          "value": "Debian/Ubuntu and recent Fedora releases may refuse `pip install` into the system Python with an `externally-managed-environment` error. This protects OS packages. Create a virtual environment instead of forcing the install with `--break-system-packages`."
+        },
+        {
+          "type": "table",
+          "headers": ["Task", "Command"],
+          "rows": [
+            ["Create environment", "`python3 -m venv .venv`"],
+            ["Activate", "`source .venv/bin/activate`"],
+            ["Install package", "`python -m pip install package`"],
+            ["List packages", "`python -m pip list`"],
+            ["Export versions", "`python -m pip freeze > requirements.txt`"],
+            ["Deactivate", "`deactivate`"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Do not commit .venv",
+          "value": "Add `.venv/` to `.gitignore` and commit `requirements.txt` (or another lock file) instead. Virtual environments contain machine-specific paths and should be recreated."
+        }
+      ]
+    },
+    {
+      "id": "programming-bash",
+      "title": "Bash Scripting Essentials",
+      "summary": "Arguments, conditionals, loops, and safe error handling in reusable shell scripts.",
+      "level": "intermediate",
+      "tags": ["bash", "scripting", "programming", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Bash scripts automate command-line tasks. Start with a shebang, enable strict error handling, quote expansions, and keep destructive actions explicit. The Linux reference covers pipes and redirection; this topic focuses on script structure."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "A strict script template",
+          "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nusage() {\n  printf 'Usage: %s <directory>\\n' \"$(basename \"$0\")\" >&2\n}\n\nif [ \"$#\" -ne 1 ]; then\n  usage\n  exit 2\nfi\n\ntarget=$1\nif [ ! -d \"$target\" ]; then\n  printf 'Not a directory: %s\\n' \"$target\" >&2\n  exit 1\nfi\n\nprintf 'Inspecting %s\\n' \"$target\"\nfind \"$target\" -maxdepth 1 -type f -printf '%f\\n' | sort",
+          "caption": "`set -e` exits on a failed command, `-u` rejects unset variables, and `-o pipefail` propagates failures through pipes. Quote `\"$target\"` so spaces remain safe."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Arguments and conditionals",
+          "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nmode=\"${1:-list}\"\ncase \"$mode\" in\n  list) printf 'listing\\n' ;;\n  clean) printf 'cleaning\\n' ;;\n  *) printf 'unknown mode: %s\\n' \"$mode\" >&2; exit 2 ;;\n esac\n\nif command -v rg >/dev/null 2>&1; then\n  printf 'ripgrep is available\\n'\nelse\n  printf 'ripgrep is missing\\n' >&2\nfi",
+          "caption": "`${1:-list}` supplies a default. `case` is clearer than a long if/elif chain. `command -v` checks whether a tool exists."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Loop safely over files",
+          "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nfor file in ./*.txt; do\n  [ -e \"$file\" ] || continue\n  printf 'Processing %s\\n' \"$file\"\n  wc -l \"$file\"\ndone",
+          "caption": "A glob that matches nothing stays literal in some configurations. The `[ -e \"$file\" ]` guard prevents processing a nonexistent name."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Quote before you delete",
+          "value": "An unquoted or empty variable in `rm -rf $dir` can expand into something catastrophic. Validate paths, use `\"${dir:?dir is required}\"`, and print the command before running destructive steps. Consider `set -x` while testing and `shellcheck` during review."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Test scripts incrementally",
+          "value": "Run `bash -n script.sh` to check syntax, then test on a temporary directory. Scripts should be idempotent where practical: running them twice should not create duplicate or destructive results."
+        }
+      ]
+    },
+    {
+      "id": "programming-concepts",
+      "title": "Common Programming Concepts",
+      "summary": "A shared vocabulary for data, control flow, functions, APIs, and debugging.",
+      "level": "beginner",
+      "tags": ["programming", "concepts", "beginner", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Programming languages differ in syntax, but the underlying ideas repeat. Understanding the vocabulary makes documentation and error messages easier to interpret."
+        },
+        {
+          "type": "table",
+          "headers": ["Term", "Meaning"],
+          "rows": [
+            ["Variable", "A name bound to a value"],
+            ["Data type", "The kind of value, such as text, number, or list"],
+            ["Expression", "Code that produces a value, such as `2 + 3`"],
+            ["Statement", "An instruction that performs an action"],
+            ["Function", "A reusable block with inputs and an output"],
+            ["Parameter / argument", "Declaration / supplied value for a function"],
+            ["Loop", "Repeated execution while a condition holds"],
+            ["Array / list", "An ordered collection of values"],
+            ["Dictionary / map", "Key-value pairs"],
+            ["Object", "A structured value with named fields and behavior"],
+            ["Class", "A template for creating objects"],
+            ["API", "A defined interface for one program to use another"],
+            ["Library / package", "Reusable code distributed for installation"],
+            ["Debugging", "Finding and fixing the cause of incorrect behavior"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Compiled and interpreted languages\n\nA **compiler** translates source code ahead of time; an **interpreter** executes it more directly. Python and JavaScript are commonly described as interpreted, but both have compilation steps. Go and Rust are compiled. The distinction affects tooling and startup behavior more than whether a language is useful."
+        },
+        {
+          "type": "md",
+          "value": "## Reading an error message\n\nStart at the first error, identify the file and line, and read the exception type. In Python a `TypeError` often means the value has the wrong type; a `KeyError` often means a dictionary key is missing. In JavaScript `undefined is not a function` means a name does not hold a function. Fix one error at a time and re-run."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Write for the next reader",
+          "value": "Name things by purpose, keep functions small, handle expected errors, and explain *why* non-obvious code exists. A short comment describing intent is more valuable than a comment that repeats syntax."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Learning strategy",
+          "value": "Build small programs that read input, transform data, and print a result. Add one new concept at a time. Use version control from the first file, and write tests for any logic you would be afraid to change."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "id": "regex",
+  "title": "Regex Library",
+  "topics": [
+    {
+      "id": "regex-basics",
+      "title": "Regex Basics: Classes, Quantifiers, and Anchors",
+      "summary": "Read and write core regular-expression syntax with confidence.",
+      "level": "beginner",
+      "tags": ["regex", "beginner", "reference", "patterns"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A regular expression describes a pattern in text. Most engines share a common core: character classes, quantifiers, anchors, and groups. Special characters such as `.` `*` `+` `?` `(` `)` `[` `]` `{` `}` `^` `$` `|` and `\\` must be escaped when you mean them literally."
+        },
+        {
+          "type": "table",
+          "headers": ["Token", "Matches"],
+          "rows": [
+            ["`.`", "Any character except newline by default"],
+            ["`\\d`", "A digit (`0`–`9`)"],
+            ["`\\w`", "A word character: letter, digit, or underscore"],
+            ["`\\s`", "Whitespace: space, tab, newline"],
+            ["`[abc]`", "One of `a`, `b`, or `c`"],
+            ["`[^abc]`", "Any character except `a`, `b`, `c`"],
+            ["`[a-z]`", "A lowercase ASCII letter"],
+            ["`*`", "Zero or more of the previous token"],
+            ["`+`", "One or more"],
+            ["`?`", "Zero or one (optional)"],
+            ["`{3}` / `{2,5}`", "Exactly three / between two and five"],
+            ["`^` / `$`", "Start / end of the string (or line with the `m` flag)"],
+            ["`\\b`", "A word boundary"],
+            ["`|`", "Alternation: `cat|dog`"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Examples",
+          "code": "^[A-Z][a-z]+$          one capitalized word, entire string\n\\b\\d{3}-\\d{4}\\b      seven digits split by a hyphen\ncolou?r                  color or colour\n\\b(ERROR|WARN)\\b        the word ERROR or WARN\n^\\s*$                   a blank line (or only whitespace)",
+          "caption": "Anchors are essential when you need the whole input to match. Without `^` and `$`, a pattern can match a substring anywhere."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Flags in JavaScript",
+          "code": "const re = /^error\\b/gi;\nconsole.log(re.test(\"Error: disk full\")); // true\n\nconst matches = \"a1 b2 c3\".match(/\\d/g);\nconsole.log(matches); // [\"1\", \"2\", \"3\"]",
+          "caption": "`g` finds all matches, `i` ignores case, and `m` makes `^`/`$` match line boundaries. A global regex keeps `lastIndex` state between `test` calls; create a fresh regex or reset it."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Be explicit about character sets",
+          "value": "`\\d` and `\\w` are usually ASCII unless the engine enables Unicode modes. Use explicit ranges or Unicode property escapes (for example `\\p{L}` in JavaScript with the `u` flag) when working with international text. Test the exact engine you deploy."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Regex is not a parser",
+          "value": "Regular expressions are excellent for searching and simple formats, but poor for nested structures such as HTML, JSON, or email standards. Use a parser for structured formats and validate important data with dedicated libraries."
+        }
+      ]
+    },
+    {
+      "id": "regex-groups",
+      "title": "Groups, Captures, and Alternation",
+      "summary": "Extract parts of a match with capturing groups, named groups, and lookarounds.",
+      "level": "intermediate",
+      "tags": ["regex", "groups", "captures", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Parentheses group tokens and capture what they match. Captures are numbered from left to right starting at 1. A non-capturing group `(?:...)` groups without producing a capture. Alternation `|` chooses between alternatives and is often best contained in a group."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Capturing groups",
+          "code": "const match = \"2026-12-13\".match(/(\\d{4})-(\\d{2})-(\\d{2})/);\n\nconsole.log(match[0]); // 2026-12-13\nconsole.log(match[1]); // 2026\nconsole.log(match[2]); // 12\nconsole.log(match[3]); // 13",
+          "caption": "Index 0 is the whole match. The remaining entries correspond to capture groups in order."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Named groups",
+          "code": "const re = /(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/;\nconst result = \"Due 2026-12-13\".match(re);\n\nconsole.log(result.groups.year);  // 2026\nconsole.log(result.groups.month); // 12",
+          "caption": "Named groups make extraction readable. Syntax support varies: JavaScript, Python, and PCRE support `(?<name>...)`; older tools may not."
+        },
+        {
+          "type": "table",
+          "headers": ["Syntax", "Meaning"],
+          "rows": [
+            ["`(...)`", "Capturing group"],
+            ["`(?:...)`", "Non-capturing group"],
+            ["`(?<name>...)`", "Named capture (engine-dependent)"],
+            ["`(?=...)`", "Positive lookahead: what follows must match"],
+            ["`(?!...)`", "Negative lookahead: what follows must not match"],
+            ["`(?<=...)`", "Positive lookbehind (not all engines support it)"],
+            ["`\\1`", "Backreference to capture group 1"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Lookaround examples",
+          "code": "\\b\\w+(?=:)              word immediately before a colon (without consuming it)\n(?<=@)\\w+               word immediately after @\n^(?!.*\\bTODO\\b).*$     lines that do not contain TODO",
+          "caption": "Lookarounds assert context without adding it to the match. They can make patterns harder to read and are not available in every engine or version."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Prefer named captures in code",
+          "value": "Named groups survive refactoring better than numeric indexes. If a pattern has many groups, add comments or build it from named constants. Keep patterns readable for the next person; clever one-liners are expensive to maintain."
+        }
+      ]
+    },
+    {
+      "id": "regex-common-patterns",
+      "title": "Common Pattern Cookbook",
+      "summary": "Useful patterns for numbers, identifiers, colors, IP-like strings, and dates.",
+      "level": "intermediate",
+      "tags": ["regex", "patterns", "cookbook", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "These patterns are starting points. Read the notes: several match the *shape* of a value without proving that it is valid. Anchors are included where you usually want a full-string check. Regex flavors differ, so test in your actual engine."
+        },
+        {
+          "type": "table",
+          "headers": ["Goal", "Pattern", "Notes"],
+          "rows": [
+            ["Integer", "`^-?\\d+$`", "Allows a leading sign; no thousands separators"],
+            ["Decimal", "`^-?\\d+(\\.\\d+)?$`", "Locale-specific decimal comma needs a different pattern"],
+            ["Hex color", "`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`", "Three- or six-digit form"],
+            ["Identifier (ASCII)", "`^[A-Za-z_][A-Za-z0-9_]*$`", "Adjust for Unicode or hyphenated names"],
+            ["Slug", "`^[a-z0-9]+(?:-[a-z0-9]+)*$`", "Lowercase words separated by single hyphens"],
+            ["IPv4-like", "`\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b`", "Does not validate 0–255 ranges"],
+            ["ISO date-like", "`^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$`", "Allows impossible dates such as 2026-02-31"],
+            ["Time (24h)", "`^([01]\\d|2[0-3]):[0-5]\\d$`", "HH:MM only"],
+            ["Whitespace run", "`[ \\t]+`", "Normalize spaces without touching newlines"],
+            ["Log level", "`\\b(?:TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\b`", "Anchor if the level must start the line"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Email-like (simplified)",
+          "code": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
+          "caption": "This rejects some valid addresses and accepts some invalid ones. It is useful for catching obvious typos, not for proving deliverability. For real validation, send a confirmation message and use a maintained library."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "URL-like (simplified)",
+          "code": "^https?://[^\\s/$.?#][^\\s]*$",
+          "caption": "Use the URL parser of your language for real URL validation. Regexes for full URL syntax are complicated and easy to get wrong."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Matching a shape is not validation",
+          "value": "An IPv4 pattern that allows `999.999.999.999` is not a valid address check. A date pattern does not know about leap years. Use parsing and range checks for correctness, and reserve regexes for extraction and simple syntax checks."
+        }
+      ]
+    },
+    {
+      "id": "regex-practical",
+      "title": "Practical Regex in Logs and Text",
+      "summary": "Apply regexes with grep, sed, and application code to find and reshape real text.",
+      "level": "intermediate",
+      "tags": ["regex", "grep", "sed", "logs"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Command-line tools use different regex dialects. Basic regular expressions (BRE) in traditional `grep` and `sed` treat `+`, `?`, `{`, `|`, and `(` as literals unless escaped. Extended regular expressions (ERE) with `grep -E` and `sed -E` make them operators. Always test on a copy."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Find lines in a log",
+          "code": "grep -nE '^(ERROR|FATAL)[[:space:]]' app.log\ngrep -nE 'timeout|refused|unreachable' app.log",
+          "caption": "`-n` prints line numbers. Use `[[:space:]]` rather than `\\s` in POSIX grep; `\\s` support varies by grep implementation."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Extract and transform",
+          "code": "grep -oE '\\b[0-9]{1,3}(\\.[0-9]{1,3}){3}\\b' access.log | sort -u\nsed -E 's/[[:space:]]+/ /g' report.txt\nsed -E 's/^([0-9]{4})-([0-9]{2})-([0-9]{2})/\\3-\\2-\\1/' dates.txt",
+          "caption": "`grep -o` prints only the matching text. `sort -u` removes duplicates. Sed uses `\\1` for capture groups; always preview output before redirecting to a file."
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Parse structured log lines",
+          "code": "import re\n\npattern = re.compile(\n    r\"^(?P<level>TRACE|DEBUG|INFO|WARN|ERROR|FATAL)\\s+\"\n    r\"(?P<timestamp>\\S+)\\s+(?P<message>.*)$\"\n)\n\nfor line in open(\"app.log\", encoding=\"utf-8\"):\n    match = pattern.match(line.rstrip(\"\\n\"))\n    if match:\n        print(match.group(\"level\"), match.group(\"message\"))",
+          "caption": "Python's `re` supports named groups with `(?P<name>...)`. `match` anchors at the start; the `^` is still useful for readability. Close files with a `with` block in production code."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Build patterns incrementally",
+          "value": "Start with a small literal, test it against known-good and known-bad samples, then add one token at a time. Use a regex tester that shows capture groups and run it with the same flags and engine as your code."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Avoid catastrophic backtracking",
+          "value": "Nested quantifiers such as `(a+)+$` can take exponential time on crafted input. Prefer simpler patterns, anchor them, and limit input size. Some engines (such as RE2) avoid backtracking entirely but do not support all features like backreferences."
+        }
+      ]
+    }
+  ]
+}

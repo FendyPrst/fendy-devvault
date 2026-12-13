@@ -1,0 +1,405 @@
+{
+  "id": "git",
+  "title": "Git Reference",
+  "topics": [
+    {
+      "id": "git-setup",
+      "title": "Configuration and First-Time Setup",
+      "summary": "Set your identity, default branch, editor, and authentication method correctly.",
+      "level": "beginner",
+      "tags": ["git", "beginner", "reference", "setup"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Git records an author name and email with every commit. Set them before your first commit. Configuration can be global (all repositories), local (one repository), or system-wide. Local settings override global ones."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Set your identity",
+          "code": "git config --global user.name \"Alice Example\"\ngit config --global user.email \"alice@example.com\"\ngit config --global init.defaultBranch main",
+          "caption": "Use the email associated with your hosting account if you want commits linked to your profile. `init.defaultBranch` controls the branch name in new repositories."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect effective settings",
+          "code": "git config --list --show-origin\ngit config --get user.email\ngit config --local --list",
+          "caption": "`--show-origin` reveals which file supplied each value, which helps when a local setting overrides a global one."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check SSH authentication (GitHub example)",
+          "code": "ssh -T git@github.com",
+          "caption": "A successful GitHub SSH check prints a greeting and exits with status 1 by design. Other hosts use a different user and hostname; consult their documentation."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "HTTPS or SSH?",
+          "value": "HTTPS is easier behind restrictive networks and uses a token or credential helper. SSH uses a key pair and avoids entering credentials repeatedly. Never paste a personal access token into a repository file or shell history on a shared machine."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Useful defaults",
+          "value": "Set `git config --global pull.ff only` if you prefer pulls that cannot create surprise merge commits, and `git config --global core.autocrlf input` on Linux/macOS when collaborating with Windows users. Confirm your team's conventions first."
+        }
+      ]
+    },
+    {
+      "id": "git-basics",
+      "title": "Status, Add, Commit, and Log",
+      "summary": "The core Git workflow: inspect changes, stage deliberately, commit, and review history.",
+      "level": "beginner",
+      "tags": ["git", "beginner", "workflow", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Git has three important places: the **working tree** (your files), the **staging area** (what the next commit will contain), and the **repository** (committed history). `git status` tells you where changes currently are."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Start or copy a repository",
+          "code": "git init my-project\ncd my-project\ngit clone https://example.com/team/project.git",
+          "caption": "`git init` creates a new repository. `git clone` copies an existing one and configures `origin`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect and stage changes",
+          "code": "git status\ngit diff\ngit add README.md src/app.js\ngit diff --staged",
+          "caption": "`git diff` shows unstaged changes. `git add` stages selected files; `git diff --staged` shows exactly what the next commit will record."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Commit and review",
+          "code": "git commit -m \"Add project readme and app entry point\"\ngit log --oneline --graph --decorate -n 10\ngit show --stat HEAD",
+          "caption": "A commit message should describe the change, not just \"update\". `git show` displays the latest commit and its changed files."
+        },
+        {
+          "type": "table",
+          "headers": ["Command", "Effect"],
+          "rows": [
+            ["`git status`", "Safe: show working tree and staging state"],
+            ["`git diff`", "Safe: show unstaged line changes"],
+            ["`git diff --staged`", "Safe: show staged changes"],
+            ["`git add <path>`", "Stage specific files or directories"],
+            ["`git add -A`", "Stage all changes, including deletions"],
+            ["`git commit -m`", "Record staged changes in history"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Stage with intention",
+          "value": "`git add -A` is convenient but can include generated files, secrets, or unrelated work. Review `git status` and `git diff --staged` before committing. Commit small, coherent changes with clear messages."
+        }
+      ]
+    },
+    {
+      "id": "git-branching",
+      "title": "Branches, Merges, and Conflicts",
+      "summary": "Create branches, merge work, and resolve conflicts without losing commits.",
+      "level": "beginner",
+      "tags": ["git", "branches", "merge", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A branch is a movable pointer to a commit. Branching is cheap and local. Merging combines histories; when both branches changed the same lines, Git stops and asks you to resolve the conflict."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create and switch branches",
+          "code": "git branch\ngit switch -c feature/login\ngit switch main\ngit branch -d feature/login",
+          "caption": "`switch -c` creates and checks out a branch. `branch -d` deletes a fully merged branch; `-D` forces deletion and can discard unmerged commits."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Merge a branch",
+          "code": "git switch main\ngit pull --ff-only\ngit merge feature/login\ngit log --oneline --graph -n 8",
+          "caption": "Merging into an up-to-date main branch produces a merge commit or a fast-forward. `git pull --ff-only` refuses to create an unexpected merge."
+        },
+        {
+          "type": "md",
+          "value": "## Resolving a conflict\n\nGit marks conflicted files in `git status`. Open each file and replace the conflict markers:\n\n```text\n<<<<<<< HEAD\nthe version on the current branch\n=======\nthe version from the branch being merged\n>>>>>>> feature/login\n```\n\nKeep the correct result, remove the markers, then stage and commit the resolution."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Finish or abort a conflict",
+          "code": "git status\ngit add path/to/resolved-file\ngit commit\ngit merge --abort",
+          "caption": "`merge --abort` returns to the state before the merge when possible. You can also use `git merge --continue` after staging resolved files."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Rebase rewrites history",
+          "value": "`git rebase` replays commits onto a new base and creates new commit IDs. It is useful for cleaning up local work, but do not rebase commits that other people have already pulled. When in doubt on a shared branch, merge instead."
+        }
+      ]
+    },
+    {
+      "id": "git-remotes",
+      "title": "Remotes, Fetch, Pull, and Push",
+      "summary": "Understand remote tracking, when fetch is safer than pull, and how force-push can hurt.",
+      "level": "beginner",
+      "tags": ["git", "remotes", "workflow", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A remote is a named URL for another copy of the repository, usually `origin`. `fetch` downloads new commits without changing your branch. `pull` fetches and then integrates the remote branch into your current one. `push` uploads your commits."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect and add remotes",
+          "code": "git remote -v\ngit remote add origin https://example.com/team/project.git\ngit remote set-url origin git@example.com:team/project.git",
+          "caption": "`-v` shows fetch and push URLs. Changing the URL does not alter commits or branches."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Fetch, compare, and pull",
+          "code": "git fetch origin\ngit log --oneline HEAD..origin/main\ngit pull --ff-only origin main",
+          "caption": "`fetch` is safe for local work. Review incoming commits before integrating them. `pull --ff-only` fails instead of making a merge you did not expect."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Push a new branch",
+          "code": "git push -u origin feature/login\ngit push",
+          "caption": "`-u` sets the upstream so later pushes can omit the remote and branch. Push only commits you intend to publish."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Force push overwrites remote history",
+          "value": "`git push --force` can erase commits other people depend on. Prefer `--force-with-lease`, which refuses if the remote changed since your last fetch, and only use it on a branch you own. Never force-push `main` in a shared repository without explicit coordination."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Pull strategies differ",
+          "value": "The integration behavior of `git pull` depends on configuration and arguments. `git pull --rebase` rebases local commits; plain `git pull` may merge. Decide on a team convention and configure it deliberately."
+        }
+      ]
+    },
+    {
+      "id": "git-stash",
+      "title": "Saving Work with Stash",
+      "summary": "Temporarily set aside uncommitted changes, switch context, and reapply them safely.",
+      "level": "intermediate",
+      "tags": ["git", "stash", "workflow", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "`git stash` stores uncommitted changes in a local stack and restores your working tree. It is useful for a quick context switch, but it is not a backup and does not travel to other machines."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Stash and inspect",
+          "code": "git stash push -m \"wip: login form\"\ngit stash list\ngit stash show -p stash@{0}",
+          "caption": "The message makes the stash identifiable. `show -p` displays the diff."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Reapply and remove",
+          "code": "git stash apply stash@{0}\ngit stash pop",
+          "caption": "`apply` leaves the stash in the list. `pop` applies the newest stash and removes it if the apply succeeds."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Include untracked files",
+          "code": "git stash push -u -m \"wip including new files\"",
+          "caption": "By default, untracked files are not stashed. `-u` includes them; `-a` also includes ignored files, which is rarely what you want."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Stash can be lost",
+          "value": "`git stash drop` and `git stash clear` remove stashes. A stash that conflicts during `pop` remains in the stack, but resolving the conflict incorrectly can still lose changes. For important work, create a temporary branch and commit instead."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Drop a specific stash",
+          "code": "git stash list\ngit stash drop stash@{1}",
+          "caption": "Check the index first; stash entries are renumbered after each drop.",
+          "warn": true
+        }
+      ]
+    },
+    {
+      "id": "git-undo",
+      "title": "Undoing Changes Safely",
+      "summary": "Tell apart restore, reset, revert, and reflog — before you discard work.",
+      "level": "intermediate",
+      "tags": ["git", "undo", "history", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Git usually does not lose committed work immediately, but some commands discard uncommitted changes. Start every undo with `git status` and, when history is involved, draw the commit graph: `git log --oneline --graph --all -n 20`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Unstage without touching files",
+          "code": "git restore --staged README.md\ngit status",
+          "caption": "This removes the file from the staging area but keeps your edits in the working tree."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Discard working tree changes (destructive)",
+          "code": "git restore README.md\ngit restore .",
+          "caption": "`restore` replaces the file with the last committed or staged version. Uncommitted edits are lost.",
+          "warn": true
+        },
+        {
+          "type": "table",
+          "headers": ["Command", "Moves branch?", "Keeps changes?"],
+          "rows": [
+            ["`git reset --soft HEAD~1`", "Yes", "Yes, staged"],
+            ["`git reset --mixed HEAD~1`", "Yes", "Yes, unstaged"],
+            ["`git reset --hard HEAD~1`", "Yes", "No — discards tracked changes"],
+            ["`git revert <commit>`", "No, adds a new commit", "Yes"],
+            ["`git restore <file>`", "No", "No for that file"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Undo a commit on a shared branch",
+          "code": "git revert <commit-sha>\ngit log --oneline -n 3",
+          "caption": "`revert` creates a new commit that reverses the selected commit. It is safe for history that other people already have."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Recover with reflog",
+          "code": "git reflog\ngit switch -c recovery <commit-sha>",
+          "caption": "The reflog records where HEAD has been locally. Create a new branch at the lost commit instead of resetting blindly."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Hard reset and clean",
+          "value": "`git reset --hard` discards tracked uncommitted changes and moves the branch. `git clean -fd` deletes untracked files and directories. Neither has an undo for the discarded content. Preview with `git clean -nd` and make a commit or backup first."
+        }
+      ]
+    },
+    {
+      "id": "git-ignore",
+      "title": ".gitignore Patterns",
+      "summary": "Keep secrets, dependencies, and build output out of version control.",
+      "level": "beginner",
+      "tags": ["git", "gitignore", "reference", "workflow"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "`.gitignore` tells Git which untracked paths to skip. It affects untracked files only: a file that is already tracked stays tracked until you remove it from the index. Put repository-wide patterns in `.gitignore`; use `.git/info/exclude` for local-only rules."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Example .gitignore",
+          "code": "# Dependencies\nnode_modules/\nvenv/\n__pycache__/\n\n# Build output\ndist/\nbuild/\n*.log\n\n# Local environment and secrets\n.env\n.env.*\n!.env.example\n\n# Editor files\n.vscode/\n.idea/\n*.swp",
+          "caption": "A trailing slash matches a directory. `!` re-includes a path excluded by an earlier pattern."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Ignore a file that is already tracked",
+          "code": "git rm --cached .env\ngit status\ngit commit -m \"Stop tracking local environment file\"",
+          "caption": "`--cached` removes the file from the index but keeps it on disk. The file remains in past commits, so rotate any secret that was committed."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Never commit secrets",
+          "value": "`.gitignore` prevents accidental staging but does not remove secrets from history. If a key or password was committed, revoke and rotate it first, then consider history rewriting with a dedicated tool. Treat the leaked value as compromised."
+        },
+        {
+          "type": "table",
+          "headers": ["Pattern", "Matches"],
+          "rows": [
+            ["`*.log`", "Any file ending in `.log` in any directory"],
+            ["`/build/`", "A top-level `build` directory only"],
+            ["`build/`", "Any directory named `build`"],
+            ["`**/tmp`", "`tmp` at any depth"],
+            ["`!.env.example`", "Re-include a file excluded earlier"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git-errors",
+      "title": "Common Git Errors and Solutions",
+      "summary": "Diagnose detached HEAD, rejected pushes, authentication failures, and merge conflicts.",
+      "level": "intermediate",
+      "tags": ["git", "troubleshooting", "errors", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Git error messages usually state what it refused to do and why. Read the full message before copying a fix. The safest first step is almost always `git status` and `git log --oneline --graph --all -n 20`."
+        },
+        {
+          "type": "md",
+          "value": "## Detached HEAD\n\n`You are in 'detached HEAD' state` means HEAD points directly to a commit, not a branch. Inspecting old commits this way is safe. Before committing new work, create a branch."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Keep work from a detached HEAD",
+          "code": "git switch -c rescue-work\ngit status",
+          "caption": "This creates a branch at the current commit so new commits are not left unreferenced."
+        },
+        {
+          "type": "md",
+          "value": "## Push rejected (non-fast-forward)\n\nThe remote has commits your local branch does not. Fetch and inspect before integrating. Do not force-push to fix this on a shared branch."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Integrate remote changes",
+          "code": "git fetch origin\ngit log --oneline HEAD..origin/main\ngit pull --rebase origin main\ngit push",
+          "caption": "If you prefer merges, use a normal pull and resolve conflicts. If the histories genuinely diverged, coordinate with the team."
+        },
+        {
+          "type": "md",
+          "value": "## Authentication failed\n\nFor HTTPS, the host may require a personal access token or a credential helper. For SSH, test with `ssh -T git@github.com` (or the relevant host) and check key permissions. Silent failures often come from a key that is not loaded or an SSH config pointing at the wrong identity."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "SSH diagnostics",
+          "code": "ssh -vT git@github.com\nls -ld ~/.ssh\nls -l ~/.ssh/id_ed25519*\nssh-add -l",
+          "caption": "`-v` explains which key was offered. Keys and config should not be world-readable."
+        },
+        {
+          "type": "md",
+          "value": "## Merge conflict\n\nA conflict is not corruption. Resolve the marked files, stage them, and complete the merge. If the situation is messy, `git merge --abort` (or `git rebase --abort`) returns to the pre-operation state when possible."
+        },
+        {
+          "type": "md",
+          "value": "## Dubious ownership\n\nGit may refuse to operate on a repository owned by another user. On a shared or container mount, add the path as a safe directory only after confirming it is trustworthy: `git config --global --add safe.directory /path/to/repo`."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not copy destructive fixes",
+          "value": "Advice such as `git reset --hard`, `git clean -fdx`, or deleting `.git` often appears in error threads. These commands can destroy local work or history. Understand the cause and make a backup branch first."
+        }
+      ]
+    }
+  ]
+}

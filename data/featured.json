@@ -1,0 +1,40 @@
+{
+  "topics": [
+    {
+      "id": "linux-permissions",
+      "category": "linux",
+      "title": "Permissions and Ownership",
+      "summary": "Read modes, change access deliberately, and avoid the 777 trap."
+    },
+    {
+      "id": "git-undo",
+      "category": "git",
+      "title": "Undoing Changes Safely",
+      "summary": "Choose between restore, revert, reset, and reflog without losing work."
+    },
+    {
+      "id": "ts-permission-denied",
+      "category": "troubleshooting",
+      "title": "Permission Denied",
+      "summary": "A symptom-to-fix guide for file, directory, and execution permission errors."
+    },
+    {
+      "id": "regex-common-patterns",
+      "category": "regex",
+      "title": "Common Pattern Cookbook",
+      "summary": "Useful patterns for numbers, identifiers, colors, IP-like strings, and dates."
+    },
+    {
+      "id": "python-venv",
+      "category": "programming",
+      "title": "Virtual Environments and pip",
+      "summary": "Create isolated Python environments and install packages reproducibly."
+    },
+    {
+      "id": "net-dns",
+      "category": "networking",
+      "title": "DNS Resolution",
+      "summary": "Follow names from resolver to answer and recognize common failures."
+    }
+  ]
+}

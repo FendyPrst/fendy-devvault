@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Networking — DevVault</title>
+  <meta name="description" content="Addressing, DNS, ports, HTTP, SSH, and a layered approach to diagnosing connectivity. Practical DevVault reference with examples, warnings, and searchable coverage of 7 topics.">
+  <!-- ===== SOCIAL MEDIA PREVIEW (Open Graph + Twitter/X) ===== -->
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="DevVault">
+  <meta property="og:title"       content="Networking — DevVault">
+  <meta property="og:description" content="Addressing, DNS, ports, HTTP, SSH, and a layered approach to diagnosing connectivity. Practical DevVault reference with examples, warnings, and searchable coverage of 7 topics.">
+  <meta property="og:url"         content="https://fendy-devvault.vercel.app/networking.html">
+  <meta property="og:image"       content="https://fendy-devvault.vercel.app/preview.jpg">
+  <meta property="og:image:secure_url" content="https://fendy-devvault.vercel.app/preview.jpg">
+  <meta property="og:image:type"  content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"   content="DevVault — Your technical knowledge, organized">
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="Networking — DevVault">
+  <meta name="twitter:description" content="Addressing, DNS, ports, HTTP, SSH, and a layered approach to diagnosing connectivity. Practical DevVault reference with examples, warnings, and searchable coverage of 7 topics.">
+  <meta name="twitter:image"       content="https://fendy-devvault.vercel.app/preview.jpg">
+  <meta name="twitter:image:alt"   content="DevVault — Your technical knowledge, organized">
+  <!-- ======================================================== -->
+  <meta name="theme-color" content="#060a12">
+  <meta name="color-scheme" content="dark light">
+  <meta name="author" content="Danish Affandi">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("devvault:theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (error) { /* storage may be disabled */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="category" data-category="networking">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="icon-btn menu-btn" type="button" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="brand" href="index.html" aria-label="DevVault home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M16 18l16 30 16-30" fill="none" stroke="#6ea1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18h16" fill="none" stroke="#43e5a0" stroke-width="4" stroke-linecap="round" opacity=".85"/></svg></span>
+        <span class="brand-name">DevVault <span>/ reference</span></span>
+      </a>
+      <button class="header-search" type="button" data-search-open aria-label="Search DevVault (Control K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+        <span class="placeholder">Search commands, topics, errors…</span>
+        <span class="kbd" aria-hidden="true">Ctrl K</span>
+      </button>
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>
+        </button>
+        <a class="header-about" href="about.html">About</a>
+      </div>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="container"><p class="noscript-note"><strong>JavaScript is required.</strong> DevVault loads its reference topics and search index from local JSON files. Enable JavaScript to browse, search, bookmark, and copy code.</p></div>
+  </noscript>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <p class="sidebar-label">Vault</p>
+        <nav class="nav-group" aria-label="Vault pages">
+          <a class="nav-link" data-nav-id="home" href="index.html"><span class="nav-glyph" aria-hidden="true">HM</span>Home</a>
+          <a class="nav-link" data-nav-id="bookmarks" href="bookmarks.html"><span class="nav-glyph" aria-hidden="true">SV</span>Saved</a>
+          <a class="nav-link" data-nav-id="about" href="about.html"><span class="nav-glyph" aria-hidden="true">AB</span>About</a>
+        </nav>
+        <p class="sidebar-label sidebar-label-spaced">Categories</p>
+        <nav class="nav-group" aria-label="Knowledge categories">
+          <a class="nav-link" data-nav-id="linux" href="linux.html"><span class="nav-glyph" aria-hidden="true">LX</span>Linux Reference<span class="nav-count" data-nav-count="linux">10</span></a>
+          <a class="nav-link" data-nav-id="git" href="git.html"><span class="nav-glyph" aria-hidden="true">GT</span>Git Reference<span class="nav-count" data-nav-count="git">8</span></a>
+          <a class="nav-link" data-nav-id="web-development" href="web-development.html"><span class="nav-glyph" aria-hidden="true">WB</span>Web Development<span class="nav-count" data-nav-count="web-development">9</span></a>
+          <a class="nav-link" data-nav-id="programming" href="programming.html"><span class="nav-glyph" aria-hidden="true">PY</span>Programming<span class="nav-count" data-nav-count="programming">7</span></a>
+          <a class="nav-link" data-nav-id="databases" href="databases.html"><span class="nav-glyph" aria-hidden="true">DB</span>Databases<span class="nav-count" data-nav-count="databases">6</span></a>
+          <a class="nav-link" data-nav-id="networking" href="networking.html" aria-current="page"><span class="nav-glyph" aria-hidden="true">NW</span>Networking<span class="nav-count" data-nav-count="networking">7</span></a>
+          <a class="nav-link" data-nav-id="cybersecurity" href="cybersecurity.html"><span class="nav-glyph" aria-hidden="true">CY</span>Cybersecurity<span class="nav-count" data-nav-count="cybersecurity">8</span></a>
+          <a class="nav-link" data-nav-id="regex" href="regex.html"><span class="nav-glyph" aria-hidden="true">RX</span>Regex Library<span class="nav-count" data-nav-count="regex">4</span></a>
+          <a class="nav-link" data-nav-id="troubleshooting" href="troubleshooting.html"><span class="nav-glyph" aria-hidden="true">TS</span>Troubleshooting<span class="nav-count" data-nav-count="troubleshooting">9</span></a>
+          <a class="nav-link" data-nav-id="roadmaps" href="roadmaps.html"><span class="nav-glyph" aria-hidden="true">RM</span>Learning Roadmaps<span class="nav-count" data-nav-count="roadmaps">6</span></a>
+        </nav>
+        <div class="sidebar-note">
+          <strong>Local-first by design</strong>
+          Bookmarks and history stay in this browser. No account and no tracking.
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+    <main class="main" id="main-content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a><span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">Networking</span>
+      </nav>
+
+      <header class="page-intro" id="page-intro">
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span> <span data-category-code>NW</span> reference collection</span>
+        <h1 data-category-title>Networking</h1>
+        <p data-category-description>Addressing, DNS, ports, HTTP, SSH, and a layered approach to diagnosing connectivity.</p>
+        <div class="page-meta">
+          <span data-category-count>7 topics</span>
+          <span>Reviewed 2026</span>
+          <span>Copy-ready commands</span>
+          <span>Filter by tag or level</span>
+        </div>
+      </header>
+
+      <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter topics by tag or level" hidden></div>
+      <div class="topic-grid" id="topic-list" aria-live="polite">
+        <div class="skeleton" aria-hidden="true"></div>
+        <div class="skeleton" aria-hidden="true"></div>
+        <div class="skeleton" aria-hidden="true"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="DevVault home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M16 18l16 30 16-30" fill="none" stroke="#6ea1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18h16" fill="none" stroke="#43e5a0" stroke-width="4" stroke-linecap="round" opacity=".85"/></svg></span>
+          <span class="brand-name">DevVault <span>/ reference</span></span>
+        </a>
+        <p>An educational reference for developers, Linux users, and IT learners. Commands can change or delete data: read the explanation and warnings before running anything.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="linux.html">Linux</a></li>
+          <li><a href="git.html">Git</a></li>
+          <li><a href="web-development.html">Web development</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="roadmaps.html">Learning roadmaps</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <ul>
+          <li><a href="about.html">About &amp; disclaimer</a></li>
+          <li><a href="about.html#corrections">Corrections guide</a></li>
+          <li><a href="README.md">Project README</a></li>
+          <li><a href="bookmarks.html">Saved topics</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Educational reference · understand commands before running them.</span>
+      <span class="footer-credits">Built by <a href="about.html#credits">Danish Affandi</a> · <time datetime="2026-12-13">13 December 2026</time></span>
+      <span class="version">v<span data-version>1.0.0</span> · <span data-total-topics>74</span> references · © <span data-year>2026</span> DevVault</span>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" data-to-top aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="assets/js/highlight.js"></script>
+  <script src="assets/js/markdown.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/search.js"></script>
+  <script src="assets/js/navigation.js"></script>
+</body>
+</html>

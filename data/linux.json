@@ -1,0 +1,601 @@
+{
+  "id": "linux",
+  "title": "Linux Reference",
+  "topics": [
+    {
+      "id": "linux-navigation",
+      "title": "File and Directory Navigation",
+      "summary": "Move confidently through the Linux filesystem using pwd, ls, cd, and find.",
+      "level": "beginner",
+      "tags": ["linux", "beginner", "filesystem", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Linux uses a single directory tree that starts at `/`. Your current location is called the **working directory**. Paths beginning with `/` are absolute; everything else is relative to where you are now. `~` is shorthand for your home directory and `..` means the parent directory."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Show the current directory",
+          "code": "pwd",
+          "caption": "Prints the absolute path of your working directory, for example `/home/student`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "List directory contents",
+          "code": "ls -lah\nls /etc",
+          "caption": "`-l` uses a long listing, `-a` includes hidden files (dotfiles), and `-h` prints human-readable sizes. The second command lists an absolute path."
+        },
+        {
+          "type": "table",
+          "headers": ["Option", "Meaning"],
+          "rows": [
+            ["`-l`", "Long format: permissions, owner, size, and modification time"],
+            ["`-a`", "Show hidden entries, including `.` and `..`"],
+            ["`-h`", "Human-readable sizes such as `4.0K` and `1.2G`"],
+            ["`-t`", "Sort by modification time, newest first"],
+            ["`-r`", "Reverse the sort order"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Change directory",
+          "code": "cd /var/log\ncd ..\ncd ~\ncd -",
+          "caption": "`cd -` returns to the previous directory. Without arguments, `cd` also returns to your home directory."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Work faster in the shell",
+          "value": "Press **Tab** to complete file and directory names, and use the **Up** arrow to recall previous commands. Quote paths that contain spaces: `cd \"My Projects\"`."
+        },
+        {
+          "type": "md",
+          "value": "## Finding files\n\n`find` searches directory trees. Put the search path first, then tests. Quote wildcard patterns so the shell does not expand them before `find` sees them."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Find files by name",
+          "code": "find . -maxdepth 2 -type f -name \"*.log\"\nfind /var/log -type f -mtime -1",
+          "caption": "The first command searches two levels below the current directory. The second lists regular files under `/var/log` modified within the last day."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Distribution differences",
+          "value": "These commands are part of GNU coreutils or findutils and work the same on Debian/Ubuntu, Arch, and Fedora. On minimal containers, `find` may need the `findutils` package; busybox systems may support fewer options."
+        }
+      ]
+    },
+    {
+      "id": "linux-files",
+      "title": "Creating, Copying, Moving, and Deleting Files",
+      "summary": "Use mkdir, touch, cp, mv, ln, and rm without losing data by accident.",
+      "level": "beginner",
+      "tags": ["linux", "beginner", "filesystem", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "File management commands are small but powerful. The main risk is that Linux has no recycle bin at the command line: `rm` deletes immediately. Check the path and list the target before running a destructive command."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create directories and files",
+          "code": "mkdir -p ~/projects/demo\ncd ~/projects/demo\ntouch notes.txt\ncp notes.txt notes.bak\ncp -r ~/projects/demo ~/projects/demo-copy",
+          "caption": "`mkdir -p` creates missing parent directories. `touch` creates an empty file or updates its timestamp. `cp -r` copies a directory recursively."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Move and rename",
+          "code": "mkdir -p archive\nmv notes.bak archive/notes-backup.txt\nmv notes.txt draft.txt",
+          "caption": "Moving to another name in the same directory is a rename. Moving across filesystems copies the data and removes the source."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create symbolic links",
+          "code": "ln -s ~/projects/demo/notes.txt ~/notes-link.txt\nls -l ~/notes-link.txt",
+          "caption": "A symbolic link points to a path. If the target is deleted, the link becomes broken. Use `ln` without `-s` for a hard link."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Delete files (destructive)",
+          "code": "rm -i old-file.txt\nrm -r old-directory",
+          "caption": "`-i` asks for confirmation before each removal. `-r` removes a directory and everything inside it.",
+          "warn": true
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "rm is permanent",
+          "value": "There is no undo. Before deleting a directory, run `ls -la` on it and confirm the path. Never run patterns such as `rm -rf *` or `rm -rf ~` casually, and never combine `rm -rf` with an unset or mistyped variable in a script. `rm -rf /` can destroy the system."
+        },
+        {
+          "type": "table",
+          "headers": ["Command", "Safe use"],
+          "rows": [
+            ["`cp -i`", "Prompt before overwriting an existing destination"],
+            ["`mv -i`", "Prompt before overwriting a destination file"],
+            ["`rm -i`", "Prompt before every removal"],
+            ["`ls -la`", "Inspect a directory before deleting from it"],
+            ["`find ... -print`", "Preview matches; replace `-print` with `-delete` only after checking"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Environment note",
+          "value": "These commands are standard on mainstream Linux distributions. Some systems alias `rm` to `rm -i`; aliases are shell-specific and do not apply inside scripts."
+        }
+      ]
+    },
+    {
+      "id": "linux-permissions",
+      "title": "Permissions and Ownership",
+      "summary": "Read Linux permission strings, change modes safely, and understand ownership.",
+      "level": "beginner",
+      "tags": ["linux", "beginner", "security", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Every file has an owner, a group, and permission bits for three classes: **user** (owner), **group**, and **other**. Each class can read (`r`), write (`w`), or execute (`x`). Directories use `x` to mean \"can enter or traverse\"."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect permissions",
+          "code": "ls -l report.txt\nstat report.txt",
+          "caption": "A mode such as `-rw-r--r--` means: regular file, owner read/write, group read, others read. `stat` also shows numeric modes and ownership."
+        },
+        {
+          "type": "table",
+          "headers": ["Numeric", "Symbolic", "Meaning"],
+          "rows": [
+            ["`644`", "`rw-r--r--`", "Owner writes; everyone can read"],
+            ["`600`", "`rw-------`", "Private file, owner only"],
+            ["`755`", "`rwxr-xr-x`", "Executable or traversable directory"],
+            ["`700`", "`rwx------`", "Private executable or directory"],
+            ["`664`", "`rw-rw-r--`", "Owner and group can write"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Change modes",
+          "code": "chmod 644 notes.txt\nchmod u+x backup.sh\nchmod go-w shared.txt",
+          "caption": "Numeric mode sets all bits at once. Symbolic mode changes specific bits: `u` owner, `g` group, `o` others, `a` all; `+` add, `-` remove, `=` set exactly."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Change ownership (requires root)",
+          "code": "sudo chown alice:developers project.txt\nsudo chown -R alice:developers /srv/project",
+          "caption": "Only root or a user with `CAP_CHOWN` can give files to another user. `-R` applies recursively.",
+          "warn": true
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Avoid chmod 777",
+          "value": "`chmod 777` lets every local user modify and execute the file. It is not a general fix for permission errors; it weakens security. Fix the actual owner or group instead. Be especially careful with `chmod -R` on system directories: changing modes on `/etc`, `/usr`, or `/var` can break services or lock you out."
+        },
+        {
+          "type": "md",
+          "value": "## Default permissions\n\nThe `umask` controls which permission bits are removed from new files and directories. A common value is `022`, producing `644` files and `755` directories. Check it with `umask`; change it for the current shell with `umask 077` (private files)."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Distribution note",
+          "value": "The command syntax is identical across Debian/Ubuntu, Arch, and Fedora. Default `umask` values and user-group conventions (for example, a per-user group versus a shared `users` group) can differ."
+        }
+      ]
+    },
+    {
+      "id": "linux-users",
+      "title": "Users, Groups, and sudo",
+      "summary": "Inspect accounts and groups, create users, and grant administrative access carefully.",
+      "level": "intermediate",
+      "tags": ["linux", "users", "security", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Linux identifies users by a numeric UID and groups by GID. Each account has a primary group and can belong to supplementary groups. Administrative access is usually granted through `sudo` rather than by logging in as root."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect your identity",
+          "code": "whoami\nid\ngroups",
+          "caption": "`id` shows your UID, primary GID, and supplementary groups. Group membership changes require a new login session to appear."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create a user (Debian/Ubuntu)",
+          "code": "sudo adduser alice\nsudo usermod -aG sudo alice",
+          "caption": "`adduser` is an interactive convenience script on Debian-based systems. `-aG` appends a supplementary group; omitting `-a` can remove the user from other groups.",
+          "warn": true
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create a user (Arch/Fedora and many others)",
+          "code": "sudo useradd -m -s /bin/bash alice\nsudo passwd alice\nsudo usermod -aG wheel alice",
+          "caption": "`-m` creates a home directory. On Fedora and Arch, members of `wheel` are typically allowed to use `sudo` once the sudoers policy is configured.",
+          "warn": true
+        },
+        {
+          "type": "table",
+          "headers": ["Task", "Debian/Ubuntu", "Arch", "Fedora"],
+          "rows": [
+            ["Admin group", "`sudo`", "`wheel`", "`wheel`"],
+            ["Friendly add-user tool", "`adduser`", "`useradd`", "`useradd`"],
+            ["Change password", "`passwd`", "`passwd`", "`passwd`"],
+            ["Edit sudo policy", "`visudo`", "`visudo`", "`visudo`"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Edit sudo policy with visudo",
+          "value": "Always use `sudo visudo` to edit `/etc/sudoers`; it validates syntax before saving. A broken sudoers file can remove administrative access. Do not edit `/etc/passwd`, `/etc/shadow`, or `/etc/group` by hand unless you have a recovery plan."
+        },
+        {
+          "type": "md",
+          "value": "To remove a user from a supplementary group, use `sudo gpasswd -d alice sudo` (Debian/Ubuntu) or `sudo gpasswd -d alice wheel` (Arch/Fedora). To delete an account and its home directory, use `sudo userdel -r alice`; this is destructive and should be confirmed first."
+        }
+      ]
+    },
+    {
+      "id": "linux-packages",
+      "title": "Package Management",
+      "summary": "Install, update, search, and remove software on Debian/Ubuntu, Arch, and Fedora.",
+      "level": "beginner",
+      "tags": ["linux", "packages", "reference", "distro"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Each Linux distribution family uses its own package manager. The tasks are similar, but the commands and repository policies are not interchangeable. Run package commands with the privileges your system requires; do not copy a command from one distribution to another without checking the package name."
+        },
+        {
+          "type": "table",
+          "headers": ["Task", "Debian/Ubuntu", "Arch", "Fedora"],
+          "rows": [
+            ["Refresh metadata", "`sudo apt update`", "`sudo pacman -Sy` (see warning)", "`sudo dnf check-update`"],
+            ["Install", "`sudo apt install pkg`", "`sudo pacman -S pkg`", "`sudo dnf install pkg`"],
+            ["Search", "`apt search term`", "`pacman -Ss term`", "`dnf search term`"],
+            ["Show info", "`apt show pkg`", "`pacman -Si pkg`", "`dnf info pkg`"],
+            ["Upgrade system", "`sudo apt upgrade`", "`sudo pacman -Syu`", "`sudo dnf upgrade`"],
+            ["Remove package", "`sudo apt remove pkg`", "`sudo pacman -R pkg`", "`sudo dnf remove pkg`"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Debian / Ubuntu",
+          "code": "sudo apt update\nsudo apt install ripgrep\napt search \"json processor\"\nsudo apt remove ripgrep",
+          "caption": "`apt update` refreshes package lists from configured repositories; it does not upgrade installed packages."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Arch Linux",
+          "code": "sudo pacman -Syu\nsudo pacman -S ripgrep\npacman -Ss json\nsudo pacman -Rns ripgrep",
+          "caption": "Always use a full system upgrade (`-Syu`) rather than a partial upgrade. `-Rns` removes the package, unneeded dependencies, and configuration files."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Fedora",
+          "code": "sudo dnf upgrade --refresh\nsudo dnf install ripgrep\ndnf search json\nsudo dnf remove ripgrep",
+          "caption": "`--refresh` checks repository metadata before upgrading."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Read before confirming",
+          "value": "Package removal can take dependencies with it. On Arch, never install from a partially updated system. On all distributions, avoid adding third-party repositories or running install scripts you do not understand. Distribution upgrades (for example, Ubuntu release upgrades) are separate, higher-risk operations."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Environment-dependent",
+          "value": "Package names and available repositories differ. Commands shown here are for standard installations; minimal containers, immutable distributions, and systems managed by configuration tools may require a different workflow."
+        }
+      ]
+    },
+    {
+      "id": "linux-processes",
+      "title": "Processes, Services, and Logs",
+      "summary": "Inspect running processes, control systemd services, and read logs safely.",
+      "level": "intermediate",
+      "tags": ["linux", "processes", "systemd", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A process is a running program with a PID (process ID). Most modern desktop and server distributions use **systemd** to manage services. Inspection commands are safe; stopping or killing processes can interrupt work or services."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "List and find processes",
+          "code": "ps aux\nps aux | grep nginx\npgrep -a nginx",
+          "caption": "`ps aux` lists all processes. `pgrep -a` prints matching PIDs with their command lines and avoids the extra `grep` process shown by the pipe method."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect resource use",
+          "code": "top\n",
+          "caption": "`top` updates live; press `q` to quit. `htop` is a friendlier alternative when installed. Sort by CPU with `P` or memory with `M` inside top."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Manage a systemd service",
+          "code": "systemctl status ssh\nsudo systemctl start ssh\nsudo systemctl stop ssh\nsudo systemctl enable --now ssh",
+          "caption": "`status` is safe to run. `start`, `stop`, and `enable` change system state and usually require sudo. `enable --now` starts the service and enables it at boot.",
+          "warn": true
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Read service logs",
+          "code": "journalctl -u ssh --since \"1 hour ago\"\njournalctl -xe",
+          "caption": "`-u` filters by unit. Use `--no-pager` when piping output to another command. Log access may require membership in `systemd-journal` or root."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Send signals to a process",
+          "code": "kill 1234\nkill -TERM 1234\nkill -9 1234",
+          "caption": "The default signal is TERM, which asks the process to shut down cleanly. Kill uses the PID; verify it with `ps -p 1234` first. `-9` (KILL) cannot be caught and may lose unsaved data.",
+          "warn": true
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Stop services deliberately",
+          "value": "Do not kill system services or your desktop session to solve a problem without understanding the impact. Use `systemctl` for services so dependencies and restarts are handled correctly. Never kill PID 1."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Distribution note",
+          "value": "Fedora, Arch, Debian, and Ubuntu use systemd by default. Some containers and minimal systems use another init or no service manager at all; `systemctl` may be unavailable there."
+        }
+      ]
+    },
+    {
+      "id": "linux-disks",
+      "title": "Disk and Storage Inspection",
+      "summary": "Check free space, directory usage, block devices, and mount points.",
+      "level": "intermediate",
+      "tags": ["linux", "storage", "commands", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Storage problems often look like application failures. Start with inspection: how full is each filesystem, what is using space, and which device is mounted where. Formatting, partitioning, and resizing are separate destructive operations."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Check filesystem usage",
+          "code": "df -h\ndf -i",
+          "caption": "`-h` shows human-readable sizes. `-i` shows inode usage; a filesystem can be \"full\" even with free bytes if inodes are exhausted."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Find large directories",
+          "code": "du -sh ~/* 2>/dev/null | sort -h\ndu -sh /var/log/* | sort -h | tail -n 10",
+          "caption": "`-s` summarizes each argument. Redirecting errors hides unreadable paths. Run `sudo du` only when necessary and be aware it can take time."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "List block devices and mounts",
+          "code": "lsblk -f\nfindmnt\n",
+          "caption": "`lsblk -f` shows devices, filesystem types, labels, UUIDs, and mount points. `findmnt` prints the mount tree."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Mounting and formatting",
+          "value": "`umount` fails if files are in use; close programs or use `lsof` to identify the user. Editing `/etc/fstab` incorrectly can prevent the system from booting. `mkfs`, `fdisk`, `parted`, and `dd` can destroy data—verify the target device with `lsblk` before running them."
+        },
+        {
+          "type": "table",
+          "headers": ["Command", "What it answers"],
+          "rows": [
+            ["`df -h`", "How much space is free on each mounted filesystem?"],
+            ["`du -sh dir`", "How much space does a directory tree use?"],
+            ["`lsblk -f`", "Which devices, filesystems, and mount points exist?"],
+            ["`findmnt`", "What is mounted where, and with which options?"],
+            ["`mount | column -t`", "Current mounts in a readable table (when `column` is installed)"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Environment-dependent",
+          "value": "Device names such as `/dev/sda` and `/dev/nvme0n1` depend on hardware and boot order. Always confirm with `lsblk` instead of assuming a device name."
+        }
+      ]
+    },
+    {
+      "id": "linux-archives",
+      "title": "Archives and Compression",
+      "summary": "Create, inspect, and extract tar, gzip, and zip archives without surprises.",
+      "level": "beginner",
+      "tags": ["linux", "archives", "commands", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "`tar` bundles files into a single archive and can compress it with gzip, bzip2, or xz. `zip` is common for sharing with other operating systems. Always list an archive's contents before extracting an untrusted file."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create a tar.gz archive",
+          "code": "tar -czf project-backup.tar.gz project/\ntar -tzf project-backup.tar.gz | head",
+          "caption": "`c` create, `z` gzip, `f` file. Listing with `t` verifies that the archive is readable and shows the stored paths."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Extract an archive",
+          "code": "mkdir project-restore\ncd project-restore\ntar -xzf ../project-backup.tar.gz",
+          "caption": "`x` extracts, `z` decompresses gzip, `f` names the archive. Extracting into an empty directory limits accidental overwrites."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Zip and unzip",
+          "code": "zip -r project.zip project/\nunzip -l project.zip\nunzip project.zip -d project-restore",
+          "caption": "`-r` includes directories recursively. `unzip -l` lists contents. Use `-d` to choose a destination."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Inspect before extracting",
+          "value": "Archives can contain absolute paths or `../` entries that write outside the destination. List contents first and avoid extracting untrusted archives as root. When replacing files, know that extraction overwrites existing files without a prompt by default."
+        },
+        {
+          "type": "table",
+          "headers": ["Flag (tar)", "Meaning"],
+          "rows": [
+            ["`-c`", "Create an archive"],
+            ["`-x`", "Extract an archive"],
+            ["`-t`", "List archive contents"],
+            ["`-z`", "gzip compression"],
+            ["`-j`", "bzip2 compression"],
+            ["`-J`", "xz compression"],
+            ["`-v`", "Verbose output"],
+            ["`-f`", "Archive filename (must come before the filename)"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linux-ssh",
+      "title": "SSH Basics",
+      "summary": "Connect to remote hosts, create keys, copy files, and keep SSH configuration tidy.",
+      "level": "beginner",
+      "tags": ["linux", "ssh", "networking", "security"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "SSH (Secure Shell) encrypts a remote terminal session. Authenticate with a key pair instead of a password when possible. The private key stays on your machine; the public key is placed in the server's `~/.ssh/authorized_keys`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Create an Ed25519 key pair",
+          "code": "ssh-keygen -t ed25519 -C \"you@example.com\"\nls -l ~/.ssh",
+          "caption": "Accept the default path unless you need multiple keys. Use a passphrase so a stolen private key is harder to abuse."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Copy your public key to a server",
+          "code": "ssh-copy-id user@server.example.com\nssh user@server.example.com",
+          "caption": "`ssh-copy-id` appends the public key to `authorized_keys` on the server. The first connection asks you to verify the host fingerprint."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Run a remote command and copy files",
+          "code": "ssh user@server.example.com 'df -h'\nscp report.txt user@server.example.com:/home/user/\nrsync -av project/ user@server.example.com:/home/user/project/",
+          "caption": "`scp` copies files. `rsync -av` synchronizes a directory and is easier to resume or repeat; the trailing slash on `project/` matters."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Use an SSH config alias",
+          "code": "# ~/.ssh/config\nHost devbox\n    HostName 203.0.113.10\n    User alice\n    Port 2222\n    IdentityFile ~/.ssh/id_ed25519",
+          "caption": "After saving, connect with `ssh devbox`. Use `chmod 600 ~/.ssh/config` and keep the file free of secrets."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Debug with -v",
+          "value": "`ssh -v user@host` prints the connection and authentication process. Add another `-v` for more detail. Check that `~/.ssh` is `700` and `authorized_keys` is `600`; overly open permissions are often rejected."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not lock yourself out",
+          "value": "Before disabling password authentication on a server, confirm that key login works in a second session. Keep an existing session open while testing changes to `/etc/ssh/sshd_config`, and validate with `sudo sshd -t`."
+        }
+      ]
+    },
+    {
+      "id": "linux-shell",
+      "title": "Shell Pipes, Redirection, and Bash Scripting",
+      "summary": "Connect commands, redirect streams, set environment variables, and write small Bash scripts.",
+      "level": "intermediate",
+      "tags": ["linux", "bash", "scripting", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "The shell connects small programs. Standard input (stdin) is stream 0, standard output (stdout) is 1, and standard error (stderr) is 2. A pipe sends stdout of one command into stdin of the next. Redirection writes streams to files."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Pipes and streams",
+          "code": "ls -l | less\ngrep -i error app.log | wc -l\ncommand > output.txt 2> error.txt\ncommand >> output.txt 2>&1",
+          "caption": "`>` truncates the destination, `>>` appends. `2>&1` sends stderr to the same place as stdout. Order matters: `2>&1 > file` does something different from `> file 2>&1`.",
+          "warn": true
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Meaning"],
+          "rows": [
+            ["`|`", "Pipe stdout to another command"],
+            ["`>`", "Redirect stdout, replacing the file"],
+            ["`>>`", "Redirect stdout, appending"],
+            ["`2>`", "Redirect stderr"],
+            ["`2>&1`", "Point stderr at the current stdout destination"],
+            ["`<`", "Read stdin from a file"],
+            ["`tee`", "Write to a file and also pass data onward"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Environment variables and aliases",
+          "code": "export EDITOR=nvim\nprintf '%s\\n' \"$EDITOR\"\nenv | sort | head\nalias ll='ls -lah'\nunalias ll",
+          "caption": "`export` makes a variable available to child processes. Aliases exist only in the current shell session unless you add them to `~/.bashrc`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "A small Bash script",
+          "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nname=\"${1:-world}\"\nfor file in *.txt; do\n  [ -e \"$file\" ] || continue\n  printf 'Hello %s, found %s\\n' \"$name\" \"$file\"\ndone",
+          "caption": "`set -euo pipefail` stops on errors, unset variables, and failed pipes. Quote variables. Make the script executable with `chmod +x script.sh`."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Destructive redirection",
+          "value": "`>` overwrites a file immediately, even if the command later fails. Use `>>` for logs, or write to a temporary file and move it into place. Avoid `sudo` with redirection unless you understand which shell performs the redirection; `sudo echo x > /etc/file` does not write as root."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Ask the shell before running",
+          "value": "Use `set -x` in scripts to trace commands, `bash -n script.sh` to check syntax, and `shellcheck script.sh` if installed. Run scripts that delete or modify files on test data first."
+        }
+      ]
+    }
+  ]
+}

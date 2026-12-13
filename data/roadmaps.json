@@ -1,0 +1,274 @@
+{
+  "id": "roadmaps",
+  "title": "Learning Roadmaps",
+  "topics": [
+    {
+      "id": "roadmap-linux",
+      "title": "Linux: Beginner to Intermediate",
+      "summary": "A staged path from navigating the filesystem to managing services, permissions, and shell workflows.",
+      "level": "beginner",
+      "tags": ["roadmap", "linux", "beginner", "learning"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Who this roadmap is for\n\nYou can use a mouse and a terminal window but want a reliable mental model of Linux. The path assumes no prior server experience. Work on a virtual machine or a spare system so experiments are safe. Each stage should take roughly one to three weeks of regular practice.\n\n## Stage overview\n\nThe stages build on each other. Do not skip the filesystem and permission stages; most later confusion comes from weak foundations there."
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Focus", "You can move on when you can..."],
+          "rows": [
+            ["1. Filesystem", "Paths, navigation, reading files", "Move around confidently with `pwd`, `ls`, `cd`, and relative paths"],
+            ["2. Files and text", "Create, copy, search, and edit text", "Use `cp`, `mv`, `rm`, `grep`, and a terminal editor without fear"],
+            ["3. Permissions", "Users, groups, modes, ownership", "Explain `rwx` for files and directories and fix access safely"],
+            ["4. Processes", "Jobs, signals, services", "Find a process, read its state, and stop it deliberately"],
+            ["5. Packages", "Install, update, remove software", "Use the package manager for one distribution correctly"],
+            ["6. Storage and network", "Disks, mounts, addresses, ports", "Inspect free space and diagnose a basic connection"],
+            ["7. Shell workflow", "Pipes, redirection, environment, scripts", "Combine small commands and write a safe first script"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Stage 1–2: filesystem and text\n\n**Objectives**\n\n- Distinguish absolute paths from relative paths and understand `.`, `..`, and `~`.\n- Read command documentation with `man` and `--help`.\n- Create, copy, move, and remove files and directories.\n- Search file contents and inspect text without opening a full editor.\n\n**Exercises**\n\n1. Create a practice tree under `~/lab` with three directories and a few text files.\n2. Use only relative paths to move from a deep directory back to `~/lab`.\n3. Search your shell history for a command you used earlier.\n4. Copy a file, rename it, then remove the copy. Confirm each step with `ls`.\n\n**Checkpoint:** explain why `rm -r` on the wrong directory is dangerous and how you will verify a path before running it."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 3–4: permissions and processes\n\n**Objectives**\n\n- Read `ls -l` output: type, mode, links, owner, group, size, date.\n- Understand `rwx` differently for files and directories (`x` on a directory means traverse).\n- Use `chmod` and `chown` only on paths you understand.\n- Read `ps`, `top`, and `ss` output and stop a process with the right signal.\n\n**Exercises**\n\n1. Create a file and a directory. Remove read, write, then execute permission one at a time and observe what breaks.\n2. Use `namei -l` on a nested path and explain each permission column.\n3. Start a harmless long-running command, find its PID, and stop it with `kill`.\n4. Inspect listening sockets with `ss -lntp` and identify any service you recognize.\n\n> Practice on a disposable system. Do not change ownership or permissions recursively on system directories."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 5–6: packages, storage, and networking\n\n**Objectives**\n\n- Use the native package manager for your distribution: `apt`, `dnf`, or `pacman`.\n- Understand the difference between updating metadata, upgrading packages, and removing software.\n- Check disk usage with `df`, `du`, and `lsblk` and understand mount points.\n- Read an IP address, default gateway, and DNS configuration.\n- Test connectivity with `ping`, `ip route`, `ss`, and `dig`.\n\n**Exercises**\n\n1. Install a small utility from your distribution's repository, inspect its package metadata, then remove it.\n2. Find the three largest directories under your home directory.\n3. Identify your default gateway and the DNS resolver your system uses.\n4. Break DNS temporarily on a disposable VM, diagnose it, then restore the configuration.\n\n**Checkpoint:** explain why `ping` succeeding does not prove that a web service on port 443 is reachable."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 7: shell workflow\n\n**Objectives**\n\n- Understand standard input, standard output, and standard error.\n- Redirect output with `>`, append with `>>`, and discard with `/dev/null`.\n- Combine commands with pipes and use `grep`, `wc`, `sort`, `cut`, and `head`.\n- Set environment variables for a session and understand why they are not permanent.\n- Write a small Bash script with `set -euo pipefail`, quoting, and an explicit shebang.\n\n**Exercises**\n\n1. Count how many unique IP addresses appear in a sample access log.\n2. Write a script that refuses to run without one argument and prints a usage message.\n3. Add a `--dry-run` mode to a script that would otherwise move files.\n\n**Next steps:** read the Linux reference topics in this vault, then practice on a real service you control. Keep a lab snapshot so you can recover from mistakes."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Use a snapshot before experiments",
+          "value": "Virtual machines make Linux practice safe. Take a snapshot before changing mounts, users, permissions, or network configuration. If you use a physical machine, keep a second admin account and a console or recovery path."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-web-dev",
+      "title": "Web Development: Beginner Foundations",
+      "summary": "Learn semantic HTML, CSS layout, JavaScript, and the browser tools needed to build and debug real pages.",
+      "level": "beginner",
+      "tags": ["roadmap", "web", "html", "css", "javascript", "beginner"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Who this roadmap is for\n\nYou want to build accessible, responsive pages from scratch without a framework. You should be comfortable creating files and opening them in a browser. This roadmap emphasizes fundamentals that survive framework changes.\n\n## Stage overview"
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Focus", "You can move on when you can..."],
+          "rows": [
+            ["1. HTML", "Semantic structure and forms", "Build a valid page with headings, landmarks, links, lists, and a labeled form"],
+            ["2. CSS basics", "Selectors, cascade, box model, typography", "Explain specificity and control spacing and color with variables"],
+            ["3. Layout", "Flexbox and Grid", "Build a responsive card grid and a two-column layout without hacks"],
+            ["4. Responsive design", "Mobile-first media queries, fluid type", "Make one page usable from 320px to desktop"],
+            ["5. JavaScript", "Values, functions, objects, arrays, DOM", "Respond to an event and update content safely"],
+            ["6. Data and network", "JSON, Fetch API, errors, loading states", "Load JSON and render success, empty, and error states"],
+            ["7. Workflow", "DevTools, accessibility, performance basics", "Debug layout, inspect requests, and run a basic audit"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Stage 1–2: structure and styling\n\n**Objectives**\n\n- Use `header`, `nav`, `main`, `section`, `article`, `aside`, and `footer` for their intended purposes.\n- Write headings in order and label every form control.\n- Understand the cascade, inheritance, specificity, and the box model.\n- Use custom properties for colors and spacing.\n\n**Exercises**\n\n1. Rebuild a simple article page with one `h1`, useful landmark regions, and a skip link.\n2. Create a form with a text input, email input, checkbox, and submit button; label each control.\n3. Style the page using only class selectors and CSS custom properties.\n4. Inspect the box model in DevTools and fix an overflow bug.\n\n**Checkpoint:** can you explain why a rule with higher specificity wins even when it appears earlier in the file?"
+        },
+        {
+          "type": "md",
+          "value": "## Stage 3–4: layout and responsiveness\n\n**Objectives**\n\n- Use Flexbox for one-dimensional alignment and Grid for two-dimensional layout.\n- Prefer `gap` over margin hacks.\n- Start with a narrow layout and add complexity with `min-width` media queries.\n- Use `clamp()` for fluid type and spacing within sensible limits.\n- Avoid horizontal scrolling at common widths.\n\n**Exercises**\n\n1. Build a card grid that switches from one to three columns using `auto-fill` and `minmax()`.\n2. Build a page header with a logo, navigation, and search button that wraps cleanly on mobile.\n3. Test your page at 320px, 768px, and 1280px. Fix overflow and cramped targets.\n4. Add a dark theme with custom properties and a toggle.\n\n**Checkpoint:** know when Grid is simpler than Flexbox, and when a single-column layout is the better answer."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 5–6: JavaScript and data\n\n**Objectives**\n\n- Use `const` and `let`, avoid undeclared globals, and understand scope.\n- Write functions with clear inputs and return values.\n- Work with arrays and objects using `map`, `filter`, `find`, and `reduce`.\n- Select elements, listen for events, and update text with `textContent`.\n- Fetch JSON, check `response.ok`, and handle failures.\n\n**Exercises**\n\n1. Build a to-do list that stores items in an array and renders them.\n2. Filter a list of objects by a text input and show a no-results message.\n3. Fetch a local JSON file and render cards; include loading, empty, and error states.\n4. Add form validation with accessible error messages.\n\n**Checkpoint:** explain why `innerHTML` with untrusted input is dangerous and when to prefer `textContent` or DOM creation."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 7: workflow and quality\n\n**Objectives**\n\n- Use the Elements, Console, Network, and Application panels in DevTools.\n- Navigate with the keyboard and check focus visibility.\n- Check color contrast and meaningful alternative text.\n- Understand the cost of large images, render-blocking resources, and unnecessary JavaScript.\n\n**Exercises**\n\n1. Debug a broken layout using the DevTools inspector without editing the CSS blindly.\n2. Inspect a failed network request and identify the status code and response type.\n3. Run a Lighthouse or axe accessibility check on your page and fix one real issue.\n4. Test your site with JavaScript disabled and note what still works.\n\n**Next steps:** build three small projects: a documentation page, a data-driven list, and a form with validation. Keep them static and deploy one to GitHub Pages or Cloudflare Pages."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Fundamentals before frameworks",
+          "value": "Frameworks change quickly. Semantic HTML, CSS layout, browser APIs, accessibility, and debugging skills transfer. Learn the platform first so a framework is a tool, not a substitute for understanding."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-python",
+      "title": "Python: Beginner Path",
+      "summary": "Move from syntax and control flow to functions, files, errors, virtual environments, and small runnable programs.",
+      "level": "beginner",
+      "tags": ["roadmap", "python", "programming", "beginner"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Who this roadmap is for\n\nYou are new to programming or new to Python and want a practical sequence. The goal is small, correct programs, not a tour of every library. Practice in a virtual environment and keep your exercises in version control.\n\n## Stage overview"
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Focus", "You can move on when you can..."],
+          "rows": [
+            ["1. Values and syntax", "Numbers, strings, booleans, lists, dicts", "Store and print data and explain the difference between types"],
+            ["2. Control flow", "`if`, `for`, `while`, `break`, `continue`", "Write loops and branches that handle edge cases"],
+            ["3. Functions", "Parameters, return values, scope, modules", "Split a program into small tested functions"],
+            ["4. Files and errors", "`open`, context managers, exceptions", "Read a file safely and handle a missing file"],
+            ["5. Environments", "`venv`, `pip`, `requirements.txt`", "Create a clean environment and reproduce installs"],
+            ["6. Small projects", "CLI tools, JSON, testing, structure", "Build and test a useful command-line program"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Stage 1–2: syntax and control flow\n\n**Objectives**\n\n- Use indentation correctly and understand that blocks are defined by it.\n- Work with strings, lists, dictionaries, tuples, and sets.\n- Write `if`/`elif`/`else` conditions and loops over sequences.\n- Read tracebacks from the bottom up and identify the failing line.\n\n**Exercises**\n\n1. Write a program that converts temperatures and validates numeric input.\n2. Count word frequencies in a paragraph and print the top five.\n3. Print a multiplication table with nested loops.\n4. Fix three intentionally broken programs by reading their tracebacks.\n\n**Checkpoint:** explain why mutating a list while iterating over it can skip items."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 3–4: functions, files, and errors\n\n**Objectives**\n\n- Write functions with default and keyword arguments and return a value instead of printing inside every helper.\n- Import from the standard library and from your own modules.\n- Read and write text files with `with open(...) as ...`.\n- Catch specific exceptions and avoid bare `except:`.\n- Work with JSON using `json.load` and `json.dump`.\n\n**Exercises**\n\n1. Refactor a long script into at least three functions with docstrings.\n2. Write a script that reads a JSON file, validates required keys, and reports malformed entries.\n3. Add a custom exception for invalid input and handle it at the top level.\n4. Write one file to disk, read it back, and verify the content.\n\n**Checkpoint:** know the difference between `SyntaxError`, `NameError`, `TypeError`, and `ValueError`."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 5–6: environments and a real project\n\n**Objectives**\n\n- Create one virtual environment per project and activate it deliberately.\n- Install packages with `python -m pip` and record dependencies.\n- Structure a small project with modules and a clear entry point.\n- Write a few tests with `unittest` or `pytest`.\n\n**Exercises**\n\n1. Create a project with `.venv`, `requirements.txt`, a package directory, and a `README`.\n2. Build a command-line note tool that stores notes as JSON and supports add, list, and search.\n3. Add tests for the storage and search functions.\n4. Add helpful `--help` text and clear error messages.\n\n**Next steps:** automate one repetitive task you already do, then read the Programming reference topics for deeper coverage. Learn Git so every experiment is recoverable."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Small programs beat tutorials",
+          "value": "You learn Python by writing code and fixing errors. Keep each exercise small enough to finish, commit it, and move on. If you copy a solution, retype it and change one behavior so you must understand it."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-git-github",
+      "title": "Git and GitHub Fundamentals",
+      "summary": "A safe progression from first commit to branches, remotes, pull requests, and confident recovery.",
+      "level": "beginner",
+      "tags": ["roadmap", "git", "github", "beginner", "collaboration"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Who this roadmap is for\n\nYou can edit files and want to track work, collaborate, and recover mistakes without copying folders named `final-final-v2`. Git is local; GitHub is a hosting and collaboration service built around Git. Learn them separately.\n\n## Stage overview"
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Focus", "You can move on when you can..."],
+          "rows": [
+            ["1. Local basics", "Config, init, status, add, commit, log", "Make a clean commit and explain the staging area"],
+            ["2. History", "Log, diff, show, restore, revert", "Inspect an old change and undo safely"],
+            ["3. Branches", "Create, switch, merge, delete", "Merge a feature branch and resolve a simple conflict"],
+            ["4. Remotes", "Clone, fetch, pull, push, upstream", "Sync with a remote without guessing"],
+            ["5. Collaboration", "Pull requests, review, issues", "Open a focused pull request and respond to review"],
+            ["6. Recovery", "Reflog, reset, revert, stash", "Recover a lost commit and choose the least destructive fix"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Stage 1–2: local basics and history\n\n**Objectives**\n\n- Set `user.name` and `user.email` and understand where the values apply.\n- Use `git status` before and after every operation.\n- Stage only intended changes and write a commit message that explains why.\n- Read `git log --oneline --graph` and `git diff`.\n- Distinguish `git restore`, `git revert`, and `git reset`.\n\n**Exercises**\n\n1. Create a repository with three meaningful commits.\n2. Modify two files, stage only one, and commit it.\n3. Inspect an earlier commit with `git show` and copy one file version out safely.\n4. Revert a commit on a branch and confirm the history is preserved.\n\n**Checkpoint:** explain why `git reset --hard` can discard uncommitted work and what you would use instead."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 3–4: branches and remotes\n\n**Objectives**\n\n- Create a feature branch for each change.\n- Switch branches without losing uncommitted work; use stash deliberately.\n- Merge with a clear commit and resolve conflicts by reading both sides.\n- Distinguish `fetch` from `pull` and know what a tracking branch is.\n- Push a new branch and set its upstream once.\n\n**Exercises**\n\n1. Create two branches that edit the same line and resolve the conflict.\n2. Make a change on a branch, stash it, switch branches, and restore it.\n3. Clone a repository, create a branch, commit, and push it.\n4. Use `git log --oneline --all --graph` to explain the graph.\n\n**Checkpoint:** know when not to force-push, and why force-pushing a shared branch can delete other people's work."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 5–6: collaboration and recovery\n\n**Objectives**\n\n- Keep pull requests small and describe what changed and how it was tested.\n- Read a diff during review and leave specific, respectful comments.\n- Update a branch with the latest default branch before merging.\n- Use `git reflog` to find lost commits and `git revert` for shared history.\n\n**Exercises**\n\n1. Open a pull request from a fork or a branch and request review from a peer.\n2. Simulate a bad commit on a shared branch and fix it with `git revert`.\n3. Delete a local branch by mistake, recover its commit with `reflog`, and recreate the branch.\n4. Write a `.gitignore` for a project with build output, logs, and local secrets.\n\n**Next steps:** read the Git reference for exact commands, then contribute one small documentation fix to an open-source project. Keep credentials out of the repository and prefer SSH keys or a credential manager."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not learn recovery by guessing",
+          "value": "Before any history-rewriting command, run `git status`, create a backup branch, and read the command's documentation. `git reflog` is your safety net for local commits, but it does not recover work that was never committed or files that were never added."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-networking",
+      "title": "Networking Fundamentals",
+      "summary": "Build a working model of addresses, routing, DNS, ports, protocols, and practical troubleshooting.",
+      "level": "beginner",
+      "tags": ["roadmap", "networking", "dns", "tcp", "beginner"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Who this roadmap is for\n\nYou want to understand why a connection fails instead of only restarting the router. This path covers client-side networking fundamentals and defensive diagnostics. Practice on your own network and lab systems; do not scan networks you do not own or have permission to test.\n\n## Stage overview"
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Focus", "You can move on when you can..."],
+          "rows": [
+            ["1. Addressing", "IPv4, IPv6, subnet, gateway", "Read an address and explain which network it belongs to"],
+            ["2. Names", "DNS resolution, hosts file, resolvers", "Trace a name from query to answer"],
+            ["3. Transport", "TCP, UDP, ports, listening sockets", "Explain the difference between a closed and filtered port"],
+            ["4. Application protocols", "HTTP, HTTPS, TLS basics", "Describe what happens after a TCP connection opens"],
+            ["5. Routing", "Default route, hops, latency, MTU", "Use `ip route` and `traceroute` to test a path"],
+            ["6. Troubleshooting", "Layered diagnosis and evidence", "Separate DNS, routing, firewall, and application failures"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Stage 1–2: addresses and names\n\n**Objectives**\n\n- Distinguish a host address, network address, broadcast address, and default gateway.\n- Read CIDR notation and know why `/24` and `/16` differ.\n- Understand that private addresses are not routable on the public internet without NAT.\n- Follow DNS from stub resolver to recursive resolver to authoritative server.\n- Inspect `/etc/hosts`, `/etc/resolv.conf`, and systemd-resolved state.\n\n**Exercises**\n\n1. Write down your device's address, subnet mask, gateway, and DNS servers.\n2. Use `ip route` and `ip addr` to explain how a packet leaves your machine.\n3. Query a public resolver and your system resolver for the same name; compare answers.\n4. Add a temporary local hosts entry on a lab machine, test it, then remove it.\n\n**Checkpoint:** explain why a successful `ping 1.1.1.1` and a failed `ping example.com` points toward DNS rather than routing."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 3–4: ports and protocols\n\n**Objectives**\n\n- Understand that an IP address identifies a host and a port identifies a service.\n- Read `ss -lntp` output and distinguish listening, established, and time-wait sockets.\n- Explain TCP's handshake, retransmission, and connection teardown at a high level.\n- Describe how HTTPS uses TCP, TLS, and HTTP together.\n- Recognize common ports and why running services on nonstandard ports is not a security control by itself.\n\n**Exercises**\n\n1. Start a local web server on a nonstandard port and connect to it with `curl`.\n2. Use `ss` to confirm the listener and the established connection.\n3. Inspect an HTTPS connection with `curl -v` and identify the certificate validation step.\n4. Compare a refused connection with a timeout on a lab host.\n\n**Checkpoint:** know that `Connection refused` usually means something answered and rejected the connection, while a timeout often means no response reached you."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 5–6: routing and evidence-based troubleshooting\n\n**Objectives**\n\n- Read a routing table and identify the default route.\n- Use `traceroute` or `tracepath` carefully and interpret missing hops.\n- Test DNS, TCP, TLS, and HTTP as separate layers.\n- Collect evidence before changing configuration.\n\n**Exercises**\n\n1. Trace a path to a public host and note where responses stop.\n2. Use `curl -v` to separate DNS, connect, TLS, and HTTP failures for one URL.\n3. On a lab VM, block one outbound port and diagnose it without looking at the firewall rule first.\n4. Document a troubleshooting sequence that another person could repeat.\n\n**Next steps:** read the Networking reference and Troubleshooting guides. Learn to capture traffic defensively with `tcpdump` on your own lab interface, and always scope captures to the minimum needed."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Permission before scanning",
+          "value": "Port scanning, packet capture, and traffic analysis can affect privacy and may violate policy or law. Only test systems and networks you own or have explicit written permission to assess. Keep captures minimal, store them securely, and delete them when finished."
+        }
+      ]
+    },
+    {
+      "id": "roadmap-cybersecurity",
+      "title": "Cybersecurity Foundations: Defensive Path",
+      "summary": "Learn core security concepts, identity, cryptography, hardening, web defenses, and safe lab practice.",
+      "level": "beginner",
+      "tags": ["roadmap", "cybersecurity", "defensive", "beginner", "security"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "## Who this roadmap is for\n\nYou want a defensive foundation and a responsible path into security. This roadmap is educational: it covers how systems are protected, how to reason about risk, and how to practice in isolated labs. It does not cover unauthorized access, credential theft, malware, persistence, or evasion.\n\n## Stage overview"
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Focus", "You can move on when you can..."],
+          "rows": [
+            ["1. Vocabulary", "Threats, vulnerabilities, risk, controls", "Describe a risk using asset, threat, vulnerability, and impact"],
+            ["2. Identity", "Authentication, authorization, MFA, sessions", "Explain the difference between proving identity and granting permission"],
+            ["3. Cryptography", "Hashing, encryption, signatures, TLS", "Choose the right tool for integrity, confidentiality, or passwords"],
+            ["4. Hardening", "Updates, least privilege, services, logging", "Reduce attack surface on a Linux lab host safely"],
+            ["5. Web defense", "Input handling, access control, sessions, headers", "Identify common defensive controls and their limits"],
+            ["6. Lab and response", "Isolation, evidence, reporting, ethics", "Run a safe exercise and write a clear finding"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Stage 1–2: risk and identity\n\n**Objectives**\n\n- Define confidentiality, integrity, and availability in concrete terms.\n- Distinguish a vulnerability from an exploit and from actual impact.\n- Understand authentication factors, password managers, MFA, and recovery paths.\n- Explain authorization models and the principle of least privilege.\n- Understand session cookies, expiration, rotation, and secure attributes.\n\n**Exercises**\n\n1. Pick a service you use and list its assets, threats, and existing controls.\n2. Map one login flow: identification, authentication, session creation, authorization checks, logout.\n3. Review your own MFA recovery settings and remove weak recovery paths.\n4. Write a short risk statement for a missing software update on a lab machine.\n\n**Checkpoint:** explain why MFA reduces risk but does not fix weak authorization or stolen session cookies."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 3–4: cryptography and hardening\n\n**Objectives**\n\n- Know that hashing is one-way and encryption is reversible with a key.\n- Use slow, salted password hashes; never store plaintext passwords.\n- Understand symmetric versus asymmetric encryption and what TLS protects.\n- Apply updates, disable unnecessary services, restrict accounts, and enable useful logging.\n- Recognize that backups are a security control, not an afterthought.\n\n**Exercises**\n\n1. Hash the same input with two different algorithms and compare output length and speed.\n2. Inspect a TLS certificate chain with `openssl s_client` on a public site.\n3. On a lab VM, list listening services and disable one you do not need.\n4. Configure a basic firewall that allows only the management and service ports you require, keeping console access available.\n\n**Checkpoint:** know why `chmod 777` and shared root accounts weaken both security and accountability."
+        },
+        {
+          "type": "md",
+          "value": "## Stage 5–6: web defense, labs, and reporting\n\n**Objectives**\n\n- Validate input on the server and encode output for the correct context.\n- Enforce authorization on every request, not only in the interface.\n- Use secure session settings and protect state-changing requests against CSRF.\n- Run intentionally vulnerable applications only on isolated, local networks.\n- Report findings with evidence, impact, and a remediation recommendation.\n\n**Exercises**\n\n1. In a local deliberately vulnerable app, trace one input from form to server and identify the missing control.\n2. Review a cookie in DevTools and explain `Secure`, `HttpOnly`, `SameSite`, and expiration.\n3. Build a small lab network with no route to production and document its boundaries.\n4. Write a one-page defensive finding: summary, evidence, impact, remediation, and verification.\n\n**Next steps:** read the Cybersecurity reference topics, practice on legal platforms and local labs, and study incident response and secure development. Get explicit permission before testing any system you do not own."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Ethics and authorization are not optional",
+          "value": "Do not use security knowledge to access accounts, systems, or data without permission. Do not deploy malware, persistence, or evasion techniques. Keep experiments isolated, protect any captured data, and report vulnerabilities through the system owner's disclosure process."
+        }
+      ]
+    }
+  ]
+}

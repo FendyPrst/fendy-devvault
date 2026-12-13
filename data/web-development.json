@@ -1,0 +1,447 @@
+{
+  "id": "web-development",
+  "title": "Web Development",
+  "topics": [
+    {
+      "id": "web-html",
+      "title": "Semantic HTML Structure",
+      "summary": "Build accessible page structure with meaningful elements, headings, and form labels.",
+      "level": "beginner",
+      "tags": ["web", "html", "beginner", "accessibility"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Semantic HTML describes what content **is**, not just how it looks. Browsers, screen readers, search engines, and keyboard users all benefit when you use the right element. Start with a valid document skeleton and one clear `h1` per page."
+        },
+        {
+          "type": "code",
+          "lang": "html",
+          "title": "A semantic document skeleton",
+          "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Page title</title>\n</head>\n<body>\n  <header>\n    <nav aria-label=\"Primary\">\n      <a href=\"/\">Home</a>\n      <a href=\"/docs\">Docs</a>\n    </nav>\n  </header>\n\n  <main id=\"main\">\n    <h1>Page heading</h1>\n    <section aria-labelledby=\"intro\">\n      <h2 id=\"intro\">Introduction</h2>\n      <p>Content goes here.</p>\n    </section>\n  </main>\n\n  <footer>Contact and copyright</footer>\n</body>\n</html>",
+          "caption": "`lang` helps pronunciation and translation. `main` marks the primary content. `aria-label` distinguishes multiple navigation landmarks."
+        },
+        {
+          "type": "table",
+          "headers": ["Element", "Use it for"],
+          "rows": [
+            ["`header`", "Introductory content for the page or a section"],
+            ["`nav`", "Major navigation blocks"],
+            ["`main`", "The unique primary content of the page"],
+            ["`article`", "Self-contained content that could stand alone"],
+            ["`section`", "A thematic grouping, usually with a heading"],
+            ["`aside`", "Tangentially related content"],
+            ["`footer`", "Closing information for the page or section"],
+            ["`button`", "Actions; use `a` only for navigation"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "html",
+          "title": "Accessible form field",
+          "code": "<label for=\"email\">Email address</label>\n<input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" aria-describedby=\"email-help\" required>\n<p id=\"email-help\">We only use this to send receipts.</p>",
+          "caption": "The label's `for` matches the input's `id`. `autocomplete` helps password managers and mobile keyboards. Do not use placeholders as the only label."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Headings are an outline",
+          "value": "Do not skip heading levels for visual size; use CSS to style them. A logical outline (`h1` → `h2` → `h3`) makes navigation faster for screen-reader users. Keep one `h1` that describes the page."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Do not use divs for everything",
+          "value": "A clickable `div` is not a button: it lacks keyboard behavior and semantics. Prefer native elements first. Add ARIA only when no native element fits, and test with a keyboard and a screen reader."
+        }
+      ]
+    },
+    {
+      "id": "web-css-selectors",
+      "title": "CSS Selectors and Specificity",
+      "summary": "Target elements predictably and understand why a rule wins.",
+      "level": "beginner",
+      "tags": ["web", "css", "beginner", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Selectors choose which elements a rule applies to. When rules conflict, **specificity** and source order decide the winner. Prefer classes over deep descendant chains so styles stay reusable and easy to override."
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "Common selector types",
+          "code": "/* Element, class, ID */\np { color: #334155; }\n.card { padding: 1rem; }\n#site-title { font-size: 2rem; }\n\n/* Attribute and state */\na[href^=\"https\"] { text-decoration-thickness: 2px; }\nbutton:focus-visible { outline: 2px solid #5b96ff; }\n\n/* Combinators */\nnav > a { margin-inline-end: 1rem; }\n.card + .card { margin-top: 1rem; }\n\n/* Grouping */\nh1, h2, h3 { line-height: 1.25; }",
+          "caption": "`>` selects direct children. `+` selects the next sibling. `:focus-visible` targets keyboard focus without always showing a ring on mouse clicks."
+        },
+        {
+          "type": "table",
+          "headers": ["Selector", "Example", "Specificity weight"],
+          "rows": [
+            ["Element", "`p`", "Low"],
+            ["Class / attribute / pseudo-class", "`.card`, `[type=email]`, `:hover`", "Medium"],
+            ["ID", "`#main`", "High"],
+            ["Inline style", "`style=\"...\"`", "Higher than selectors"],
+            ["`!important`", "Avoid except for emergencies", "Overrides normal declarations"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "Custom properties and variables",
+          "code": ":root {\n  --color-accent: #5b96ff;\n  --space-3: 0.75rem;\n  --radius: 10px;\n}\n\n.button {\n  background: var(--color-accent);\n  padding: var(--space-3) 1rem;\n  border-radius: var(--radius);\n}\n\n[data-theme=\"light\"] {\n  --color-accent: #2563eb;\n}",
+          "caption": "Custom properties cascade, so a theme can change one variable instead of hundreds of declarations."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Keep specificity low",
+          "value": "One class per component is easier to maintain than `.page .content div.card`. If a rule does not apply, inspect the computed styles in DevTools and check which selector wins instead of adding `!important`."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Flow layout still matters",
+          "value": "Block elements take the full available width and stack vertically; inline elements flow with text. Flexbox and Grid change layout for their children, not for the page as a whole."
+        }
+      ]
+    },
+    {
+      "id": "web-flexbox",
+      "title": "Flexbox Layout",
+      "summary": "Align items in one dimension with the flex container and its properties.",
+      "level": "beginner",
+      "tags": ["web", "css", "layout", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Flexbox is designed for distributing space in **one dimension** (a row or a column). Set `display: flex` on the container; its direct children become flex items. The main axis follows `flex-direction`, and the cross axis is perpendicular."
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "A navigation bar",
+          "code": ".nav {\n  display: flex;\n  align-items: center;\n  gap: 1rem;\n  justify-content: space-between;\n}\n\n.nav__links {\n  display: flex;\n  gap: 1rem;\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.nav__links a {\n  text-decoration: none;\n}",
+          "caption": "`gap` spaces items without margins. `justify-content` distributes along the main axis; `align-items` aligns across it."
+        },
+        {
+          "type": "table",
+          "headers": ["Property", "Axis", "Common values"],
+          "rows": [
+            ["`flex-direction`", "Sets main axis", "`row`, `column`, `row-reverse`"],
+            ["`justify-content`", "Main axis", "`flex-start`, `center`, `space-between`"],
+            ["`align-items`", "Cross axis", "`stretch`, `center`, `flex-start`"],
+            ["`flex-wrap`", "Wrapping", "`nowrap`, `wrap`"],
+            ["`gap`", "Spacing", "Any length"],
+            ["`flex: 1`", "Item growth", "Grow, shrink, and basis shorthand"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "Centering and flexible children",
+          "code": ".centered {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 40vh;\n}\n\n.sidebar-layout {\n  display: flex;\n  gap: 1.5rem;\n  flex-wrap: wrap;\n}\n\n.sidebar-layout > .sidebar { flex: 0 0 240px; }\n.sidebar-layout > .content { flex: 1 1 420px; }",
+          "caption": "`flex: 0 0 240px` prevents the sidebar from growing or shrinking. `flex: 1 1 420px` lets the content grow and wrap when space is tight."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Flexbox is not a grid system",
+          "value": "Do not force two-dimensional layouts with nested flex containers. If you need rows and columns to align together, use CSS Grid. Also avoid `height: 100%` guesses; let flex items size naturally unless you have a clear constraint."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Debug with outlines",
+          "value": "In DevTools, select the flex container to see its overlay and axis. Temporarily add `outline: 1px solid red` to children when alignment seems wrong; the issue is often an unexpected width or an inherited margin."
+        }
+      ]
+    },
+    {
+      "id": "web-grid",
+      "title": "CSS Grid Layout",
+      "summary": "Build two-dimensional layouts with explicit tracks, auto-fit, and named areas.",
+      "level": "intermediate",
+      "tags": ["web", "css", "layout", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "CSS Grid controls rows and columns at the same time. A grid container defines tracks with `grid-template-columns` and `grid-template-rows`; items are placed into cells automatically or explicitly. Grid is ideal for page layouts and card collections."
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "A responsive card grid",
+          "code": ".cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 1rem;\n}\n\n.card {\n  border: 1px solid #d7deea;\n  border-radius: 12px;\n  padding: 1rem;\n}",
+          "caption": "`auto-fit` creates as many columns as fit. `minmax(240px, 1fr)` keeps each card at least 240px wide and lets it grow. No media query is needed for this pattern."
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "Named areas for a page layout",
+          "code": ".layout {\n  display: grid;\n  grid-template-columns: 220px minmax(0, 1fr);\n  grid-template-rows: auto 1fr auto;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  min-height: 100vh;\n  gap: 1rem;\n}\n\n.layout > header { grid-area: header; }\n.layout > aside  { grid-area: sidebar; }\n.layout > main   { grid-area: main; }\n.layout > footer { grid-area: footer; }\n\n@media (max-width: 700px) {\n  .layout {\n    grid-template-columns: 1fr;\n    grid-template-areas:\n      \"header\"\n      \"main\"\n      \"sidebar\"\n      \"footer\";\n  }\n}",
+          "caption": "Named areas make the layout readable. Use `minmax(0, 1fr)` instead of `1fr` when children contain long code or unbreakable text that could force overflow."
+        },
+        {
+          "type": "table",
+          "headers": ["Function / property", "Purpose"],
+          "rows": [
+            ["`repeat(n, size)`", "Repeat a track definition"],
+            ["`minmax(min, max)`", "Clamp a track size"],
+            ["`auto-fit` / `auto-fill`", "Create as many tracks as fit"],
+            ["`fr`", "Share leftover space"],
+            ["`grid-column: span 2`", "Make an item span two columns"],
+            ["`place-items: center`", "Center items on both axes"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Grid for layout, flex for components",
+          "value": "Use Grid when rows and columns must align, and Flexbox for a single row or column of controls. Both work well together. Avoid fixed pixel widths for entire page layouts; let `minmax()` and `fr` respond to available space."
+        }
+      ]
+    },
+    {
+      "id": "web-responsive",
+      "title": "Responsive Design and Media Queries",
+      "summary": "Design mobile-first interfaces with fluid type, spacing, and sensible breakpoints.",
+      "level": "beginner",
+      "tags": ["web", "css", "responsive", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Responsive design adapts a layout to the available space, not to a specific device. Start with a single-column, readable layout, then add complexity at breakpoints where the content actually needs it. Include the viewport meta tag so mobile browsers do not zoom out a desktop page."
+        },
+        {
+          "type": "code",
+          "lang": "html",
+          "title": "Required viewport meta tag",
+          "code": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "Mobile-first media queries",
+          "code": "/* Base: mobile and narrow screens */\n.page {\n  padding: 1rem;\n}\n\n.grid {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 1rem;\n}\n\n/* Tablet and wider */\n@media (min-width: 640px) {\n  .page { padding: 2rem; }\n  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n}\n\n/* Desktop */\n@media (min-width: 1024px) {\n  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n}",
+          "caption": "`min-width` queries add enhancements as space increases. Choose breakpoints by where the layout breaks, not by device names."
+        },
+        {
+          "type": "code",
+          "lang": "css",
+          "title": "Fluid type and content width",
+          "code": "body {\n  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);\n}\n\n.prose {\n  width: min(100% - 2rem, 70ch);\n  margin-inline: auto;\n}\n\nimg, video, svg {\n  max-width: 100%;\n  height: auto;\n}\n\npre {\n  overflow-x: auto;\n}",
+          "caption": "`clamp()` keeps text readable without many breakpoints. `70ch` limits line length. Code blocks and wide tables need their own horizontal scrolling."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Test with real content",
+          "value": "Resize the window slowly and test at 320px, 360px, 768px, and with zoom at 200%. Long headings, long URLs, and translated text break layouts that look fine with placeholder content. Respect `prefers-reduced-motion` for animations."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Container queries",
+          "value": "Modern browsers support container queries, which let a component respond to its container rather than the viewport. They are useful for reusable cards and sidebars. Keep media-query fallbacks if you must support older browsers."
+        }
+      ]
+    },
+    {
+      "id": "web-js-basics",
+      "title": "JavaScript Fundamentals",
+      "summary": "Variables, types, functions, arrays, objects, and modules in modern JavaScript.",
+      "level": "beginner",
+      "tags": ["web", "javascript", "beginner", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "JavaScript runs in the browser and in Node.js. Use `const` by default and `let` when reassignment is necessary. Avoid `var`. JavaScript is dynamically typed, so values carry their types; `typeof` reveals them at runtime."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Values, functions, and objects",
+          "code": "const name = \"Ada\";\nlet visits = 3;\nconst isActive = true;\n\nfunction greet(user) {\n  return `Hello, ${user}!`;\n}\n\nconst project = {\n  title: \"DevVault\",\n  tags: [\"docs\", \"reference\"],\n};\n\nconsole.log(greet(name)); // Hello, Ada!\nconsole.log(project.tags.length); // 2",
+          "caption": "Template literals use backticks. Functions receive a parameter and return a value. Objects hold named properties; arrays are ordered lists."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Array methods",
+          "code": "const numbers = [3, 1, 4, 1, 5];\n\nconst doubled = numbers.map((n) => n * 2);\nconst evens = numbers.filter((n) => n % 2 === 0);\nconst total = numbers.reduce((sum, n) => sum + n, 0);\n\nconsole.log(doubled); // [6, 2, 8, 2, 10]\nconsole.log(evens);    // [4]\nconsole.log(total);    // 14",
+          "caption": "`map` transforms every item, `filter` keeps matching items, and `reduce` combines values. These methods return new arrays; they do not mutate the original."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Destructuring and optional chaining",
+          "code": "const user = { name: \"Ada\", address: { city: \"London\" } };\nconst { name, address } = user;\n\nconsole.log(address?.city);        // London\nconsole.log(user.profile?.bio);    // undefined, no crash\n\nconst [first, second] = [10, 20];\nconsole.log(first + second);       // 30",
+          "caption": "Optional chaining (`?.`) stops when a middle value is null or undefined. It prevents some runtime errors but does not replace checking your data."
+        },
+        {
+          "type": "table",
+          "headers": ["Type", "Example", "Notes"],
+          "rows": [
+            ["String", "`\"hello\"`", "Text; immutable"],
+            ["Number", "`42`, `3.14`", "One numeric type; beware floating-point rounding"],
+            ["Boolean", "`true`, `false`", "Logical values"],
+            ["null", "`null`", "Intentional absence of a value"],
+            ["undefined", "`undefined`", "No value assigned or property missing"],
+            ["Object", "`{ key: \"value\" }`", "Collections of named values"],
+            ["Array", "`[1, 2, 3]`", "Ordered collection; technically an object"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Use `===` and `!==`",
+          "value": "Strict equality compares without type coercion, so `\"1\" === 1` is false. Avoid `==` unless you specifically need coercion. Use `Number.isNaN(value)` when checking for NaN."
+        }
+      ]
+    },
+    {
+      "id": "web-dom-events",
+      "title": "DOM Manipulation, Events, and Form Validation",
+      "summary": "Select elements, respond to user actions, and validate forms with clear feedback.",
+      "level": "beginner",
+      "tags": ["web", "javascript", "dom", "forms"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "The DOM (Document Object Model) is the browser's in-memory tree of the page. Query elements, update text and attributes, and listen for events. Prefer `textContent` over `innerHTML` for user-provided values to avoid injecting markup."
+        },
+        {
+          "type": "code",
+          "lang": "html",
+          "title": "A small form",
+          "code": "<form id=\"signup\" novalidate>\n  <label for=\"email\">Email</label>\n  <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>\n  <p id=\"email-error\" role=\"alert\" hidden></p>\n  <button type=\"submit\">Join</button>\n</form>"
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Handle submission and validate",
+          "code": "const form = document.querySelector(\"#signup\");\nconst email = document.querySelector(\"#email\");\nconst error = document.querySelector(\"#email-error\");\n\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n\n  if (!email.validity.valid) {\n    error.textContent = \"Enter a valid email address.\";\n    error.hidden = false;\n    email.focus();\n    return;\n  }\n\n  error.hidden = true;\n  form.reset();\n  console.log(\"Submitted\", email.value);\n});",
+          "caption": "`novalidate` turns off the browser's automatic popups so you can present consistent inline messages. `validity.valid` reflects native constraints such as `type=email` and `required`."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Event delegation",
+          "code": "document.querySelector(\".list\").addEventListener(\"click\", (event) => {\n  const button = event.target.closest(\"button[data-id]\");\n  if (!button) return;\n\n  console.log(\"Selected\", button.dataset.id);\n});",
+          "caption": "One listener on a parent handles clicks on current and future children. `closest` finds the nearest matching ancestor, including the target itself."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Avoid innerHTML with untrusted data",
+          "value": "`element.innerHTML = userInput` can execute injected markup and scripts. Use `textContent` for plain text, create elements with `document.createElement`, and sanitize any HTML you must render. Never insert API data directly into HTML strings."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Accessible interactions",
+          "value": "Use native `<button>` and `<form>` elements. Show validation messages in text and connect them with `aria-describedby`. Do not rely on color alone. Move focus to the first invalid field so keyboard and screen-reader users know what happened."
+        }
+      ]
+    },
+    {
+      "id": "web-fetch-json",
+      "title": "Fetch API and JSON",
+      "summary": "Request data asynchronously, check responses, and parse JSON without common mistakes.",
+      "level": "intermediate",
+      "tags": ["web", "javascript", "json", "api"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "`fetch()` returns a Promise for the response. A response is not automatically an error when the HTTP status is 404 or 500, so check `response.ok`. Then parse the body with `response.json()` for JSON or `response.text()` for plain text."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "GET and parse JSON",
+          "code": "async function loadUsers() {\n  try {\n    const response = await fetch(\"/api/users\", {\n      headers: { Accept: \"application/json\" },\n    });\n\n    if (!response.ok) {\n      throw new Error(`HTTP ${response.status}: ${response.statusText}`);\n    }\n\n    const users = await response.json();\n    console.log(users);\n  } catch (error) {\n    console.error(\"Could not load users:\", error.message);\n  }\n}",
+          "caption": "`await` pauses the async function until the Promise settles. The `try/catch` handles network failures and your own thrown HTTP errors."
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "POST JSON",
+          "code": "await fetch(\"/api/notes\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ title: \"New note\", done: false }),\n});",
+          "caption": "Send valid JSON with `JSON.stringify` and set `Content-Type`. Check the response status and parse any returned body."
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "title": "Valid JSON",
+          "code": "{\n  \"name\": \"DevVault\",\n  \"topics\": [\"linux\", \"git\"],\n  \"active\": true,\n  \"count\": 10,\n  \"notes\": null\n}",
+          "caption": "JSON uses double quotes for keys and strings, no trailing commas, and no comments. `undefined`, functions, and dates are not JSON values."
+        },
+        {
+          "type": "table",
+          "headers": ["Mistake", "Correct form"],
+          "rows": [
+            ["Single quotes", "Use double quotes"],
+            ["Trailing comma", "Remove the last comma"],
+            ["Unquoted keys", "Quote every key"],
+            ["Comments", "Remove comments; JSON has none"],
+            ["`NaN` or `undefined`", "Use `null` or a numeric value"]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "CORS is a browser rule",
+          "value": "A browser blocks cross-origin reads unless the server sends the appropriate CORS headers. The same request may work in `curl` and fail in the browser. CORS does not replace authentication or server-side authorization."
+        }
+      ]
+    },
+    {
+      "id": "web-devtools",
+      "title": "Browser Developer Tools",
+      "summary": "Inspect styles, debug JavaScript, examine network requests, and test accessibility.",
+      "level": "beginner",
+      "tags": ["web", "devtools", "debugging", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "Developer tools are built into modern browsers. Open them with **F12** or **Ctrl+Shift+I** (Cmd+Option+I on macOS). The exact layout differs, but the core panels are similar in Chromium-based browsers and Firefox."
+        },
+        {
+          "type": "table",
+          "headers": ["Panel", "Use it to"],
+          "rows": [
+            ["Elements / Inspector", "Inspect the DOM, computed styles, and box model"],
+            ["Console", "Run expressions and read errors and logs"],
+            ["Sources / Debugger", "Set breakpoints and step through JavaScript"],
+            ["Network", "Inspect requests, status codes, headers, payloads, and timing"],
+            ["Application / Storage", "View cookies, localStorage, and cache data"],
+            ["Accessibility", "Check names, roles, contrast, and heading structure"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "js",
+          "title": "Useful console techniques",
+          "code": "console.log(\"value\", value);\nconsole.table([{ id: 1, name: \"Ada\" }, { id: 2, name: \"Lin\" }]);\nconsole.time(\"render\");\n// ...work...\nconsole.timeEnd(\"render\");\nconsole.assert(total > 0, \"total should be positive\");",
+          "caption": "Console output is for development. Remove noisy logs before shipping, and never log secrets or tokens."
+        },
+        {
+          "type": "md",
+          "value": "## A practical debugging loop\n\n1. Reproduce the issue with the Network panel open.\n2. Read the first red error, not the last one.\n3. Check the request status, URL, method, and response body.\n4. Add a breakpoint or `debugger;` near the failing code.\n5. Inspect the actual values, then fix the cause and re-test.\n\nUse the device toolbar to test narrow viewports and the Rendering panel to emulate `prefers-reduced-motion` when available."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Disable cache while developing",
+          "value": "Keep the Network panel's \"Disable cache\" option checked so you do not debug an old stylesheet. A hard reload is **Ctrl+Shift+R** (Cmd+Shift+R on macOS). In production, cache-bust assets with versioned filenames."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "DevTools changes are temporary",
+          "value": "Edits made in the Elements panel exist only in the current page. They are not saved to your files. Do not paste unknown code into the console on a site that handles sensitive data."
+        }
+      ]
+    }
+  ]
+}

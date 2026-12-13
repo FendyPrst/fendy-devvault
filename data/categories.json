@@ -1,0 +1,106 @@
+{
+  "contentVersion": "2026.12.13",
+  "updated": "2026-12-13",
+  "categories": [
+    {
+      "id": "linux",
+      "title": "Linux Reference",
+      "heading": "Linux commands, explained safely",
+      "page": "linux.html",
+      "code": "LX",
+      "description": "Commands for files, permissions, users, packages, processes, storage, networking, SSH, and the shell.",
+      "topics": 10,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "git",
+      "title": "Git Reference",
+      "heading": "Version control without guesswork",
+      "page": "git.html",
+      "code": "GT",
+      "description": "Version control from first commit to branching, remotes, undoing changes, and recovering work safely.",
+      "topics": 8,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "web-development",
+      "title": "Web Development",
+      "heading": "Build for the browser",
+      "page": "web-development.html",
+      "code": "WB",
+      "description": "Semantic HTML, CSS layout, responsive design, JavaScript, the DOM, Fetch, JSON, and browser DevTools.",
+      "topics": 9,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "programming",
+      "title": "Programming",
+      "heading": "Programming fundamentals",
+      "page": "programming.html",
+      "code": "PY",
+      "description": "Python fundamentals, Bash basics, virtual environments, error handling, and core programming concepts.",
+      "topics": 7,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "databases",
+      "title": "Databases",
+      "heading": "SQL and database basics",
+      "page": "databases.html",
+      "code": "DB",
+      "description": "SQL queries, joins, keys, schema design, SQLite and MySQL notes, and common database errors.",
+      "topics": 6,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "networking",
+      "title": "Networking",
+      "heading": "How connections work",
+      "page": "networking.html",
+      "code": "NW",
+      "description": "Addressing, DNS, ports, HTTP, SSH, and a layered approach to diagnosing connectivity.",
+      "topics": 7,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "cybersecurity",
+      "title": "Cybersecurity",
+      "heading": "Defensive security fundamentals",
+      "page": "cybersecurity.html",
+      "code": "CY",
+      "description": "Defensive fundamentals: identity, cryptography, password hygiene, Linux hardening, and web security.",
+      "topics": 8,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "regex",
+      "title": "Regex Library",
+      "heading": "Pattern matching, precisely",
+      "page": "regex.html",
+      "code": "RX",
+      "description": "Patterns, groups, anchors, lookarounds, and practical matching in logs and code.",
+      "topics": 4,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting",
+      "heading": "Diagnose before you change",
+      "page": "troubleshooting.html",
+      "code": "TS",
+      "description": "Structured guides for permissions, commands, packages, Git, ports, DNS, SSH, Python, and JSON.",
+      "topics": 9,
+      "updated": "2026-12-13"
+    },
+    {
+      "id": "roadmaps",
+      "title": "Learning Roadmaps",
+      "heading": "A path through the fundamentals",
+      "page": "roadmaps.html",
+      "code": "RM",
+      "description": "Progressive learning paths for Linux, web development, Python, Git, networking, and security.",
+      "topics": 6,
+      "updated": "2026-12-13"
+    }
+  ]
+}

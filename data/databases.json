@@ -1,0 +1,338 @@
+{
+  "id": "databases",
+  "title": "Databases",
+  "topics": [
+    {
+      "id": "sql-crud",
+      "title": "SQL SELECT, INSERT, UPDATE, DELETE",
+      "summary": "The four core data operations, with safeguards for destructive statements.",
+      "level": "beginner",
+      "tags": ["sql", "databases", "crud", "beginner"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "SQL statements are usually written in uppercase keywords for readability, though most engines are case-insensitive for keywords. Table and column names depend on the engine and platform. Always run a `SELECT` with the same filter before an `UPDATE` or `DELETE`."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Read rows",
+          "code": "SELECT id, name, email\nFROM users\nORDER BY id\nLIMIT 10;",
+          "caption": "Select named columns instead of `*` in application queries; explicit columns are clearer and less fragile when the schema changes."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Insert a row",
+          "code": "INSERT INTO users (name, email)\nVALUES ('Ada Example', 'ada@example.com');",
+          "caption": "List columns explicitly so the insert still works if the table gains columns. Use parameterized queries from application code; do not concatenate user input into SQL."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Update rows (destructive)",
+          "code": "SELECT id, email FROM users WHERE id = 42;\n\nUPDATE users\nSET email = 'new@example.com'\nWHERE id = 42;",
+          "caption": "The `WHERE` clause limits the update. Without it, every row in the table is changed.",
+          "warn": true
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Delete rows (destructive)",
+          "code": "SELECT id, email FROM users WHERE id = 42;\n\nDELETE FROM users\nWHERE id = 42;",
+          "caption": "Delete only after verifying the rows returned by the select. Back up important tables first.",
+          "warn": true
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Use a transaction for a risky change",
+          "code": "BEGIN TRANSACTION;\n\nUPDATE accounts\nSET balance = balance - 100\nWHERE id = 1;\n\nUPDATE accounts\nSET balance = balance + 100\nWHERE id = 2;\n\n-- Review, then COMMIT or ROLLBACK\nCOMMIT;",
+          "caption": "Transactions make related changes succeed or fail together. In an interactive client, inspect the result before committing. The exact `BEGIN` syntax is engine-specific."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Missing WHERE clauses",
+          "value": "`UPDATE users SET active = 0;` and `DELETE FROM users;` affect every row. `DROP TABLE users;` removes the table and its data. These statements have no general undo. Use a transaction, a backup, or a staging copy, and verify the target database before running them."
+        }
+      ]
+    },
+    {
+      "id": "sql-filtering",
+      "title": "Filtering, Sorting, and Grouping",
+      "summary": "Use WHERE, ORDER BY, GROUP BY, HAVING, and LIMIT to shape query results.",
+      "level": "beginner",
+      "tags": ["sql", "databases", "queries", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A query is evaluated conceptually in this order: `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` → `LIMIT`. `WHERE` filters rows before grouping; `HAVING` filters groups after aggregation."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Filter rows",
+          "code": "SELECT id, name, email\nFROM users\nWHERE active = 1\n  AND name LIKE 'A%'\n  AND id NOT IN (4, 7)\n  AND created_at >= '2026-01-01'\nORDER BY name ASC;",
+          "caption": "`LIKE 'A%'` matches names beginning with A. `%` matches any sequence; `_` matches one character. `IN` checks a list, and date literals depend on the column type and engine."
+        },
+        {
+          "type": "table",
+          "headers": ["Operator", "Use"],
+          "rows": [
+            ["`=` / `<>`", "Equality / inequality"],
+            ["`>`, `<`, `>=`, `<=`", "Ordering comparisons"],
+            ["`BETWEEN a AND b`", "Inclusive range"],
+            ["`IN (...)`", "Match any value in a list"],
+            ["`LIKE`", "Pattern matching"],
+            ["`IS NULL` / `IS NOT NULL`", "NULL checks; never use `= NULL`"],
+            ["`AND`, `OR`, `NOT`", "Combine conditions; use parentheses for clarity"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Sort and limit",
+          "code": "SELECT id, name, created_at\nFROM users\nORDER BY created_at DESC, id DESC\nLIMIT 20 OFFSET 40;",
+          "caption": "`ORDER BY` can use multiple keys. Add a unique tiebreaker such as `id` for stable pagination. Offset pagination becomes slower on large tables."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Group and aggregate",
+          "code": "SELECT status, COUNT(*) AS order_count, SUM(total) AS revenue\nFROM orders\nWHERE created_at >= '2026-01-01'\nGROUP BY status\nHAVING COUNT(*) > 5\nORDER BY revenue DESC;",
+          "caption": "Every non-aggregated column in the select list should appear in `GROUP BY` (or be functionally dependent on a grouped key). `HAVING` filters aggregated results."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "NULL is not a value",
+          "value": "`NULL` means unknown. Comparisons with it produce unknown, not true. Use `IS NULL` and `IS NOT NULL`. Aggregates such as `COUNT(column)` ignore NULLs, while `COUNT(*)` counts rows."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Engine differences",
+          "value": "String concatenation, date functions, and identifier quoting differ between SQLite, MySQL, and PostgreSQL. Standard SQL is a good starting point, but verify function names in your engine's documentation."
+        }
+      ]
+    },
+    {
+      "id": "sql-joins",
+      "title": "SQL JOIN Types",
+      "summary": "Combine related tables with INNER JOIN, LEFT JOIN, and clear join conditions.",
+      "level": "intermediate",
+      "tags": ["sql", "databases", "joins", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A join combines rows from two tables based on a condition. `INNER JOIN` keeps only matching rows. `LEFT JOIN` keeps every row from the left table and fills missing right-side columns with NULL. Joining on the wrong key multiplies rows, so check row counts."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "INNER JOIN",
+          "code": "SELECT users.id, users.name, orders.id AS order_id, orders.total\nFROM users\nINNER JOIN orders ON orders.user_id = users.id\nWHERE orders.total > 50\nORDER BY users.id;",
+          "caption": "Only users with at least one matching order appear. Table aliases (`u`, `o`) make longer joins easier to read."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "LEFT JOIN including customers without orders",
+          "code": "SELECT u.id, u.name, COUNT(o.id) AS order_count\nFROM users AS u\nLEFT JOIN orders AS o ON o.user_id = u.id\nGROUP BY u.id, u.name\nORDER BY order_count DESC;",
+          "caption": "Users with no orders still appear with `order_count = 0` because `COUNT(o.id)` ignores NULLs. Using `COUNT(*)` here would incorrectly count 1."
+        },
+        {
+          "type": "table",
+          "headers": ["Join", "Keeps"],
+          "rows": [
+            ["`INNER JOIN`", "Rows with a match on both sides"],
+            ["`LEFT JOIN`", "All left rows, plus matches or NULLs"],
+            ["`RIGHT JOIN`", "All right rows, plus matches or NULLs"],
+            ["`FULL OUTER JOIN`", "All rows from both sides where supported"],
+            ["`CROSS JOIN`", "Every combination of rows (use deliberately)"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Many-to-many join",
+          "code": "SELECT p.name, t.name AS tag\nFROM posts AS p\nJOIN post_tags AS pt ON pt.post_id = p.id\nJOIN tags AS t ON t.id = pt.tag_id\nWHERE p.id = 12\nORDER BY t.name;",
+          "caption": "A junction table (`post_tags`) stores the relationship. Composite keys or unique constraints prevent duplicate links."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Filters in the wrong place",
+          "value": "On a `LEFT JOIN`, a condition in `WHERE` such as `WHERE o.status = 'paid'` removes rows where the right side is NULL, effectively turning the join into an inner join. Put that condition in the `ON` clause when you want to preserve unmatched left rows."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Check for row multiplication",
+          "value": "If a join suddenly increases row counts, one side likely has multiple matches per key. Compare `COUNT(*)` before and after, and inspect duplicates with `GROUP BY` before trusting aggregates."
+        }
+      ]
+    },
+    {
+      "id": "sql-keys-design",
+      "title": "Keys, Constraints, and Basic Table Design",
+      "summary": "Design tables with primary keys, foreign keys, constraints, and sensible indexes.",
+      "level": "intermediate",
+      "tags": ["sql", "databases", "schema", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "A relational schema describes tables, columns, and relationships. Constraints protect data integrity at the database layer: primary keys make rows identifiable, foreign keys enforce relationships, and unique constraints prevent duplicates. Use the narrowest correct types and mark required columns `NOT NULL`."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "A small schema",
+          "code": "CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  name TEXT NOT NULL,\n  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  total NUMERIC NOT NULL CHECK (total >= 0),\n  status TEXT NOT NULL DEFAULT 'pending',\n  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  FOREIGN KEY (user_id) REFERENCES users(id)\n);",
+          "caption": "Syntax shown is SQLite-friendly. MySQL commonly uses `INT AUTO_INCREMENT PRIMARY KEY`, `VARCHAR`, and `DECIMAL`. PostgreSQL uses `SERIAL` or identity columns and `TIMESTAMPTZ`."
+        },
+        {
+          "type": "table",
+          "headers": ["Constraint", "Purpose"],
+          "rows": [
+            ["`PRIMARY KEY`", "Unique, non-null identifier for each row"],
+            ["`FOREIGN KEY`", "Require a referenced row to exist"],
+            ["`UNIQUE`", "Prevent duplicate values"],
+            ["`NOT NULL`", "Require a value"],
+            ["`CHECK`", "Enforce a simple rule such as a positive total"],
+            ["`DEFAULT`", "Supply a value when none is inserted"]
+          ]
+        },
+        {
+          "type": "md",
+          "value": "## Indexes\n\nAn index speeds up reads that filter or sort on its columns, but adds write cost and storage. Index foreign keys and columns used in frequent `WHERE`, `JOIN`, and `ORDER BY` clauses. Composite index column order matters: an index on `(user_id, created_at)` helps queries filtering by user and sorting by date."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Add an index",
+          "code": "CREATE INDEX idx_orders_user_created\nON orders (user_id, created_at);",
+          "caption": "Indexes are not free. Measure real queries before adding many. The query planner decides whether to use an index."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Normalize first, denormalize deliberately",
+          "value": "Store one fact in one place to avoid contradictory data. Normalization reduces duplication; denormalization can improve read performance but requires a plan for keeping copies consistent. Do not put multiple values in one column as a comma-separated list unless the format is genuinely opaque."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Schema changes are production changes",
+          "value": "Adding a `NOT NULL` column without a default, dropping a column, or changing a type can break running applications. Test migrations on a copy, back up first, and plan for rollback. `DROP TABLE` and `TRUNCATE TABLE` are destructive."
+        }
+      ]
+    },
+    {
+      "id": "sqlite-mysql",
+      "title": "SQLite and MySQL Notes",
+      "summary": "Practical differences between a file-based SQLite database and a MySQL server.",
+      "level": "beginner",
+      "tags": ["sql", "sqlite", "mysql", "reference"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "SQLite stores an entire database in a single file and runs inside your application process. MySQL (and MariaDB) is a client-server database with accounts, permissions, and a network port. Both use SQL, but types, functions, and administrative commands differ."
+        },
+        {
+          "type": "table",
+          "headers": ["Aspect", "SQLite", "MySQL / MariaDB"],
+          "rows": [
+            ["Storage", "Single `.db` file", "Server-managed data directory"],
+            ["Access", "Local file", "TCP port and user accounts"],
+            ["Auto ID", "`INTEGER PRIMARY KEY` (rowid alias)", "`INT AUTO_INCREMENT PRIMARY KEY`"],
+            ["Text type", "`TEXT`", "`VARCHAR(n)`, `TEXT`"],
+            ["List tables", "`.tables`", "`SHOW TABLES;`"],
+            ["Describe table", "`PRAGMA table_info(users);`", "`DESCRIBE users;`"],
+            ["Boolean", "Store `0`/`1`", "`BOOLEAN` alias for `TINYINT(1)`"],
+            ["Concurrent writes", "One writer at a time", "Multiple concurrent connections"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Open and inspect SQLite",
+          "code": "sqlite3 app.db\n.tables\nPRAGMA table_info(users);\nSELECT * FROM users LIMIT 5;\n.quit",
+          "caption": "Dot commands are SQLite shell commands, not SQL statements. Use `sqlite3 app.db \".tables\"` for a one-off command."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Inspect MySQL",
+          "code": "mysql -u appuser -p appdb\nSHOW TABLES;\nDESCRIBE users;\nSELECT * FROM users LIMIT 5;\nquit;",
+          "caption": "Creating a database and user requires administrative privileges. Grant only the permissions an application needs."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "SQLite locking and backups",
+          "value": "SQLite allows many readers but only one writer at a time. A long write transaction can cause `database is locked` errors for other processes. Copy a database only when it is closed or use the SQLite backup API; copying files while writes are in progress can produce an inconsistent copy."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Environment-dependent",
+          "value": "MySQL and MariaDB have diverged in some features. The SQLite CLI may not be installed by default. On Debian/Ubuntu install `sqlite3`; on Fedora or Arch, use the distribution package manager. Server connection details are environment-specific."
+        }
+      ]
+    },
+    {
+      "id": "sql-errors",
+      "title": "Common SQL Errors",
+      "summary": "Diagnose syntax errors, missing tables, constraint failures, and locked databases.",
+      "level": "intermediate",
+      "tags": ["sql", "troubleshooting", "errors", "databases"],
+      "blocks": [
+        {
+          "type": "md",
+          "value": "SQL errors are usually specific. Read the full message and the position or constraint name it reports. Reproduce the query in a client where you can inspect the schema, and run the failing part in isolation."
+        },
+        {
+          "type": "table",
+          "headers": ["Message (typical)", "Likely cause", "First step"],
+          "rows": [
+            ["`syntax error near ...`", "Typo, missing comma or quote, wrong keyword order", "Check the token before the reported position"],
+            ["`no such table`", "Wrong database, schema, or case-sensitive name", "List tables and confirm the connection"],
+            ["`no such column`", "Column missing, misspelled, or needs a table alias", "Inspect schema and select list"],
+            ["`UNIQUE constraint failed`", "Duplicate value in a unique column", "Find the existing row; use `INSERT ... ON CONFLICT` only when appropriate"],
+            ["`FOREIGN KEY constraint failed`", "Referenced row does not exist or delete order is wrong", "Insert the parent row first; delete children first"],
+            ["`database is locked`", "SQLite has an unfinished write transaction", "Find and close the writer; do not delete lock files blindly"],
+            ["`Access denied for user`", "MySQL credentials or grants are wrong", "Check host, user, password, and privileges"]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Investigate a table",
+          "code": "-- SQLite\nPRAGMA table_info(users);\nSELECT * FROM users LIMIT 5;\n\n-- MySQL / MariaDB\nDESCRIBE users;\nSELECT * FROM users LIMIT 5;",
+          "caption": "Confirm column names and types before rewriting a query. `LIMIT` keeps exploration cheap."
+        },
+        {
+          "type": "code",
+          "lang": "sql",
+          "title": "Find duplicate keys",
+          "code": "SELECT email, COUNT(*) AS occurrences\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;",
+          "caption": "This reveals duplicates that would violate a unique constraint. Decide which row to keep before deleting anything."
+        },
+        {
+          "type": "note",
+          "tone": "danger",
+          "title": "Do not fix errors with DROP",
+          "value": "Dropping and recreating a table destroys data and can break foreign keys. Deleting a SQLite lock file while a process is writing can corrupt the database. Diagnose the cause and back up the database before structural changes."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "title": "Use parameterized queries",
+          "value": "String-concatenated SQL is both error-prone and vulnerable to injection. Use placeholders (`?` in SQLite, `%s` or driver-specific placeholders in Python libraries) and pass values separately."
+        }
+      ]
+    }
+  ]
+}
